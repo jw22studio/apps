@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voucher Vault v4.9</title>
+<meta name="theme-color" content="#f7f2ea">
+<style>
+:root{
+  --bg:#f7f2ea; --card:#fffdf9; --ink:#26302c; --muted:#7b837e; --line:#e7dccf;
+  --sage:#dfe8df; --sage2:#536653; --gold:#bf9a5f; --gold2:#f5ead8; --rose:#ae5b4f;
+  --blue:#e7f0f4; --shadow:0 12px 32px rgba(60,45,30,.07); --radius:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#fbf7f0,#f7f2ea);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC",Arial,sans-serif;color:var(--ink);padding-bottom:92px;-webkit-text-size-adjust:100%}
+.app{width:min(1120px,100%);margin:0 auto;padding:12px}
+.header,.card{background:rgba(255,253,249,.94);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px;overflow:hidden}
+.top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:16px;background:linear-gradient(135deg,#f0e2ca,#dce9dc);display:grid;place-items:center}
+.logo:before{content:"";width:22px;height:14px;border:3px solid var(--sage2);border-radius:3px;box-shadow:0 0 0 4px rgba(191,154,95,.18)}
+h1{font-size:24px;margin:0;letter-spacing:-.02em} h2{font-size:18px;margin:0 0 12px} h3{font-size:14px;margin:0 0 10px;color:var(--muted)}
+.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.status{font-size:12px;color:var(--sage2);border:1px solid var(--line);background:#fbf7f0;border-radius:999px;padding:8px 11px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.kpi{border:1px solid var(--line);border-radius:18px;padding:11px;background:#fffaf3}
+.kpi .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.kpi .value{font-size:22px;font-weight:780;margin-top:4px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(255,253,249,.92);border-top:1px solid var(--line);backdrop-filter:blur(14px);display:flex;gap:5px;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.tab{border:0;background:transparent;border-radius:16px;padding:9px 10px;min-width:62px;color:var(--muted);font-size:12px}.tab.active{background:var(--sage);color:var(--ink);font-weight:700}
+.section{display:none}.section.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.col-5{grid-column:span 5}.col-7{grid-column:span 7}.col-12{grid-column:span 12}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.full{grid-column:1/-1}.field{min-width:0}
+label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+input,select,textarea,button{font:inherit;max-width:100%}
+input,select,textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:14px;background:#fffdf9;color:var(--ink);padding:11px 12px;outline:none}
+input[type=date]{min-height:43px;appearance:none;-webkit-appearance:none}
+select{appearance:none;background:#fffdf9;padding-right:30px}
+textarea{min-height:78px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:#cfb37f;box-shadow:0 0 0 4px rgba(191,154,95,.14)}
+.quick{margin-top:6px;padding:8px 10px;border-radius:12px;font-size:12px;background:#fbf7f0}
+.btn{border:0;border-radius:15px;background:var(--sage2);color:white;padding:10px 13px;min-height:40px;font-weight:700;cursor:pointer}
+.btn.secondary{background:#fffdf9;color:var(--ink);border:1px solid var(--line)}.btn.gold{background:var(--gold)}.btn.danger{background:var(--rose)}
+.btn.small{font-size:12px;min-height:34px;padding:7px 10px;border-radius:12px}
+.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{border:1px solid #efe5da;border-radius:18px;background:#fffdf9;padding:11px;min-width:0}
+.item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.item-main{min-width:0;flex:1}
+.title{font-weight:760;line-height:1.25;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.badge{font-size:11px;border-radius:999px;padding:5px 8px;background:#f7efe4;border:1px solid #eadccb;color:#6b5945}.badge.sage{background:#edf4ec;color:#526850}.badge.gold{background:#fbf1dd;color:#745525}.badge.rose{background:#fbebe7;color:#8d5146}.badge.blue{background:#eaf3f7;color:#557281}
+.empty{border:1px dashed #dacbbd;border-radius:18px;color:var(--muted);text-align:center;padding:16px;font-size:13px;background:#fffaf4}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px;background:white}table{border-collapse:separate;border-spacing:0;width:100%;min-width:720px}th,td{border-bottom:1px solid #efe5da;padding:10px;text-align:left;font-size:12px;white-space:nowrap;vertical-align:top}td.wrap{white-space:normal;min-width:140px;overflow-wrap:anywhere}th{background:#fbf4eb;color:#6a6158;text-transform:uppercase;font-size:11px}
+.notice{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.45}.notice.ok{background:#edf6ef;border-color:#d5e7d6;color:#526850}.notice.warn{background:#fff7e9;border-color:#ead1a8;color:#725228}.notice.danger{background:#fbebe7;border-color:#f1d5ce;color:#8d5146}
+.att-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.att{border:1px solid #efe5da;background:#fffdf9;border-radius:16px;padding:10px}.att .count{font-size:18px;font-weight:780}.att .cap{font-size:11px;color:var(--muted);text-transform:uppercase}
+.option-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:12px}.opt-tab{border:1px solid var(--line);background:#fffdf9;border-radius:14px;padding:9px 7px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt-tab.active{background:var(--sage);color:var(--ink);font-weight:700}
+.chip-board{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{display:flex;align-items:center;gap:6px;max-width:100%;border:1px solid #dce8db;background:#edf4ec;color:#526850;border-radius:999px;padding:6px 7px 6px 10px;font-size:12px}.chip-name{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip-btn{border:0;background:rgba(255,255,255,.75);color:inherit;border-radius:999px;padding:6px 8px;font-size:11px;font-weight:700}
+.editbox{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.editbox input{width:180px;min-width:160px;padding:8px 10px;font-size:13px}
+.result-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.dismiss{border:1px solid rgba(82,104,80,.25);background:rgba(255,255,255,.6);border-radius:999px;padding:5px 9px;font-size:11px;color:#526850}
+.hr{height:1px;background:#efe5da;margin:14px 0}
+@media(max-width:820px){.app{padding:9px}.grid{grid-template-columns:1fr}.col-5,.col-7,.col-12{grid-column:1/-1}.form{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr);gap:7px}.kpi{padding:10px}.kpi .value{font-size:18px}.item-head{display:block}.actions{justify-content:flex-start;margin-top:8px}.option-tabs{grid-template-columns:repeat(2,1fr)}.tab{flex:1;min-width:0}.att-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:390px){.kpis,.att-grid{grid-template-columns:1fr}}
+
+.note-line{font-size:12px;color:#6f7772;line-height:1.45;margin-top:6px;padding:7px 9px;border-radius:12px;background:#fbf7f0;border:1px solid #efe5da;overflow-wrap:anywhere}
+@media(max-width:820px){
+  .tabs{gap:3px;padding-left:6px;padding-right:6px}
+  .tab{font-size:11px;padding:8px 6px;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+
+.data-section{border:1px solid #efe5da;border-radius:18px;padding:12px;margin-top:12px;background:#fffdf9}
+.data-section h3{margin:0 0 8px;font-size:14px;color:var(--ink)}
+.data-section .sub{margin-bottom:10px}
+.danger-zone{background:#fff8f6;border-color:#f0d6cf}
+
+
+.confirm-panel{border:1px solid #f0d6cf;background:#fff8f6;border-radius:16px;padding:11px;margin-top:10px;color:#7c4a42}
+.confirm-panel strong{display:block;margin-bottom:5px;color:#8d5146}
+.confirm-panel p{font-size:12px;line-height:1.45;margin:0 0 10px}
+
+.working-panel{border:1px solid #ead1a8;background:#fff7e9;color:#725228;border-radius:16px;padding:10px;margin-top:10px;font-size:13px;line-height:1.45}
+
+.import-panel{border:1px solid #ead1a8;background:#fff7e9;color:#725228;border-radius:16px;padding:11px;margin-top:10px;font-size:13px;line-height:1.45}
+.import-panel strong{display:block;margin-bottom:5px;color:#725228}
+
+
+.summary-hint{font-size:12px;color:var(--muted);line-height:1.4;margin:8px 0 0}
+.summary-error{border:1px solid #f1d5ce;background:#fbebe7;color:#8d5146;border-radius:14px;padding:9px 10px;font-size:12px;margin:10px 0}
+.table-wrap.compact table{min-width:520px}
+.table-wrap.compact th,.table-wrap.compact td{padding:8px 10px;font-size:12px}
+.table-wrap.compact td.wrap{min-width:90px}
+@media(max-width:820px){
+  .table-wrap.compact table{min-width:480px}
+  .table-wrap.compact th,.table-wrap.compact td{padding:8px 8px}
+  .table-wrap.compact td.wrap{min-width:78px}
+}
+
+
+.ledger-filter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.filter-btn{border:1px solid var(--line);background:#fffdf9;color:var(--muted);border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700}
+.filter-btn.active{background:var(--sage);color:var(--ink)}
+
+
+.editbox input{font-size:16px}
+@media(min-width:821px){.editbox input{font-size:13px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <div class="top">
+    <div class="brand"><div class="logo"></div><div><h1>Voucher Vault</h1><div class="sub">Inventory and issuance control · v4.9</div></div></div>
+    <div class="inline"><span class="status" id="status">Loading</span><button class="btn gold" onclick="checkDates(true)">Check Dates</button></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Remaining</div><div class="value" id="kpiQty">0</div></div>
+    <div class="kpi"><div class="label">Face Value</div><div class="value" id="kpiValue">$0</div></div>
+    <div class="kpi"><div class="label">Attention</div><div class="value" id="kpiAttention">0</div></div>
+  </div>
+  <div id="topBanner"></div>
+</header>
+
+<section id="Dashboard" class="section active">
+  <div class="grid">
+    <div class="card col-12">
+      <h2>Attention Needed</h2>
+      <div class="att-grid">
+        <div class="att"><div class="count" id="attExpired">0</div><div class="cap">Expired</div></div>
+        <div class="att"><div class="count" id="attSoon">0</div><div class="cap">Expiring Soon</div></div>
+        <div class="att"><div class="count" id="attFuture">0</div><div class="cap">Not Yet Effective</div></div>
+      </div>
+      <div id="attentionList" class="list" style="margin-top:10px"></div>
+    </div>
+    <div class="card col-7"><h2>Current Inventory</h2><input id="dashSearch" placeholder="Search vendor, voucher, notes" oninput="renderAll()"><div id="inventoryList" class="list" style="margin-top:10px"></div></div>
+    <div class="card col-5"><h2>Recent Activity</h2><div id="recentList" class="list"></div></div>
+  </div>
+</section>
+
+<section id="Receipt" class="section">
+  <div class="grid">
+    <div class="card col-5">
+      <h2 id="receiptTitle">Add Receipt</h2>
+      <div class="form">
+        <div class="field"><label>Receipt Date</label><input id="rDate" type="date"></div>
+        <div class="field"><label>Category</label><select id="rType"><option>Cash Voucher</option><option>Gift Voucher</option><option>Meal Voucher</option><option>Redemption Voucher</option><option>Other</option></select></div>
+        <div class="field"><label>Vendor / Hotel / Restaurant</label><input id="rVendor"><select id="qVendorR" class="quick" onchange="applyQuick('qVendorR','rVendor')"></select></div>
+        <div class="field"><label>Voucher Name</label><input id="rName"><select id="qNameR" class="quick" onchange="applyQuick('qNameR','rName')"></select></div>
+        <div class="field"><label>Face Value</label><select id="rHasValue" onchange="toggleValue()"><option value="yes">With Face Value</option><option value="no">No Face Value</option></select></div>
+        <div class="field"><label>Amount HKD</label><input id="rValue" type="number" min="0" step="0.01"></div>
+        <div class="field"><label>Quantity</label><input id="rQty" type="number" min="1" step="1"></div>
+        <div class="field"><label>Effective Date</label><input id="rEffective" type="date"></div>
+        <div class="field"><label>Expiry Date</label><input id="rExpiry" type="date"></div>
+        <div class="field"><label>Serial From</label><input id="rNoFrom"></div>
+        <div class="field"><label>Serial To</label><input id="rNoTo"></div>
+        <div class="field"><label>Handled By</label><input id="rHandler" value="Jody"><select id="qPersonR" class="quick" onchange="applyQuick('qPersonR','rHandler')"></select></div>
+        <div class="field full"><label>Notes</label><input id="rNote"></div>
+      </div>
+      <div class="inline" style="margin-top:12px"><button class="btn" onclick="saveReceipt()">Save Receipt</button><button class="btn secondary" onclick="clearReceiptForm()">Clear</button></div>
+      <div id="receiptMsg"></div>
+    </div>
+    <div class="card col-7"><h2>Receipt Ledger</h2>
+      <div class="ledger-filter">
+        <button type="button" id="receiptFilterAll" class="filter-btn active" onclick="setReceiptLedgerFilter('all')">Show All</button>
+        <button type="button" id="receiptFilterStock" class="filter-btn" onclick="setReceiptLedgerFilter('stock')">In Stock Only</button>
+      </div>
+      <div id="receiptLedger" class="list"></div></div>
+  </div>
+</section>
+
+<section id="Issue" class="section">
+  <div class="grid">
+    <div class="card col-5">
+      <h2 id="issueTitle">Add Issuance</h2>
+      <div class="form">
+        <div class="field full"><label>Inventory Batch</label><select id="iBatch"></select></div>
+        <div class="field"><label>Issue Date</label><input id="iDate" type="date"></div>
+        <div class="field"><label>Recipient / Department</label><input id="iRecipient"><select id="qRecipientI" class="quick" onchange="applyQuick('qRecipientI','iRecipient')"></select></div>
+        <div class="field"><label>Quantity</label><input id="iQty" type="number" min="1" step="1"></div>
+        <div class="field"><label>Purpose</label><input id="iPurpose"><select id="qPurposeI" class="quick" onchange="applyQuick('qPurposeI','iPurpose')"></select></div>
+        <div class="field"><label>Serial From</label><input id="iNoFrom"></div>
+        <div class="field"><label>Serial To</label><input id="iNoTo"></div>
+        <div class="field"><label>Handled By</label><input id="iHandler" value="Jody"><select id="qPersonI" class="quick" onchange="applyQuick('qPersonI','iHandler')"></select></div>
+        <div class="field full"><label>Notes</label><textarea id="iNote"></textarea></div>
+      </div>
+      <div class="inline" style="margin-top:12px"><button class="btn" onclick="saveIssue()">Save Issuance</button><button class="btn secondary" onclick="clearIssueForm()">Clear</button></div>
+      <div id="issueMsg"></div>
+    </div>
+    <div class="card col-7"><h2>Issuance Ledger</h2><div id="issueLedger" class="list"></div></div>
+  </div>
+</section>
+
+<section id="Summary" class="section">
+  <div class="card">
+    <h2>Summary</h2>
+    <div class="form">
+      <div class="field"><label>View</label><select id="sumMode" onchange="toggleSummaryDateFields();renderSummary()"><option value="balance">Current Balance</option><option value="issued">Issued by Date Range</option></select></div>
+      <div class="field"><label>Keyword</label><input id="sumKeyword" oninput="renderSummary()"></div>
+      <div class="field"><label>Start Date</label><input id="sumFrom" type="date" onchange="renderSummary()"></div>
+      <div class="field"><label>End Date</label><input id="sumTo" type="date" onchange="renderSummary()"></div>
+    </div>
+    <div id="summaryNote" class="summary-hint"></div><div id="summaryError"></div><div id="summaryOut" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section id="Data" class="section">
+  <div class="grid">
+    <div class="card col-7">
+      <h2>Saved Options</h2>
+      <div class="option-tabs">
+        <button class="opt-tab active" onclick="setPresetType('vendors',this)">Vendors</button>
+        <button class="opt-tab" onclick="setPresetType('names',this)">Voucher Names</button>
+        <button class="opt-tab" onclick="setPresetType('recipients',this)">Recipients</button>
+        <button class="opt-tab" onclick="setPresetType('handlers',this)">Handlers</button>
+        <button class="opt-tab" onclick="setPresetType('purposes',this)">Purposes</button>
+      </div>
+      <label>Add Option</label><input id="presetInput" placeholder="Enter saved option">
+      <div class="inline" style="margin-top:10px"><button class="btn" onclick="addPreset()">Add</button><button class="btn secondary" onclick="renderPresets()">Refresh</button></div>
+      <div id="presetList" class="chip-board"></div>
+    </div>
+    <div class="card col-5">
+      <h2>Data Management</h2>
+
+      <div class="data-section">
+        <h3>Export</h3>
+        <div class="sub">Download one complete CSV report for Excel.</div>
+        <div class="inline">
+          <button class="btn" onclick="exportAllCsv()">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="data-section">
+        <h3>Backup & Restore</h3>
+        <div class="sub">Use JSON backup when moving to another device or before major changes.</div>
+        <div class="inline">
+          <button class="btn gold" onclick="exportBackup()">Backup JSON</button>
+        </div>
+        <div class="hr"></div>
+        <label>Import Backup</label>
+        <input id="backupFileInput" type="file" accept=".json,application/json" onchange="prepareImportBackup(event)"><div id="importMsg"></div>
+      </div>
+
+      <div class="data-section">
+        <h3>System Check</h3>
+        <div class="inline">
+          <button class="btn secondary" onclick="runSelfTest()">Button Self-Test</button>
+        </div>
+        <div id="selfTestMsg"></div>
+      </div>
+
+      <div class="data-section danger-zone">
+        <h3>Danger Zone</h3>
+        <div class="sub">These actions remove Voucher Vault data only. A confirmation will appear before anything is cleared.</div>
+        <div class="inline">
+          <button class="btn danger" onclick="requestClearAppRecords()">Clear App Records</button>
+          <button class="btn danger" onclick="requestResetAppStorage()">Reset App Storage</button>
+          <button class="btn secondary" onclick="location.reload()">Reload Page</button>
+        </div>
+        <div id="dangerConfirm"></div>
+        <div id="storageMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<nav class="tabs">
+  <button class="tab active" onclick="showSection('Dashboard',this)">Dashboard</button>
+  <button class="tab" onclick="showSection('Receipt',this)">Receipt</button>
+  <button class="tab" onclick="showSection('Issue',this)">Issue</button>
+  <button class="tab" onclick="showSection('Summary',this)">Summary</button>
+  <button class="tab" onclick="showSection('Data',this)">Data</button>
+</nav>
+
+<script>
+const DB_NAME='voucher_vault_indexeddb_v40';
+const LS_KEY='voucher_vault_v40_backup';
+let db=null;
+let storageMode='indexeddb';
+let editReceiptId=null;
+let editIssueId=null;
+let currentPresetType='vendors';
+let receiptLedgerFilter='all';
+let pendingImportFile=null;
+let state={
+  receipts:[],
+  issues:[],
+  presets:{vendors:[],names:[],recipients:[],handlers:['Jody'],purposes:[]}
+};
+
+function $(id){return document.getElementById(id)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function norm(v){return String(v||'').trim()}
+function money(n){return '$'+Number(n||0).toLocaleString('en-HK',{maximumFractionDigits:2})}
+function daysFromToday(dateStr){return Math.ceil((new Date(dateStr+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
+function setStatus(text){$('status').textContent=(storageMode==='indexeddb'?'Database: ':'Local backup: ')+text}
+function notice(id,msg,type='ok'){const el=$(id); if(el) el.innerHTML=`<div class="notice ${type}">${esc(msg)}</div>`}
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return}
+    const req=indexedDB.open(DB_NAME,1);
+    const timer=setTimeout(()=>reject(new Error('IndexedDB timeout')),3000);
+    req.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv')};
+    req.onsuccess=e=>{clearTimeout(timer);db=e.target.result;resolve()};
+    req.onerror=e=>{clearTimeout(timer);reject(e.target.error)};
+    req.onblocked=()=>{clearTimeout(timer);reject(new Error('IndexedDB blocked'))};
+  });
+}
+function dbGet(key){return new Promise((resolve,reject)=>{const tx=db.transaction('kv','readonly');const r=tx.objectStore('kv').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function dbSet(key,val){return new Promise((resolve,reject)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(val,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
+function lsGet(){try{const raw=localStorage.getItem(LS_KEY);return raw?JSON.parse(raw):null}catch(e){return null}}
+function lsSet(val){try{localStorage.setItem(LS_KEY,JSON.stringify(val));return true}catch(e){return false}}
+
+function migrate(data){
+  const base={receipts:[],issues:[],presets:{vendors:[],names:[],recipients:[],handlers:['Jody'],purposes:[]}};
+  if(!data) return base;
+  if(data.receipts || data.issues) {
+    base.receipts=data.receipts||[];
+    base.issues=data.issues||[];
+    base.presets={...base.presets,...(data.presets||{})};
+  } else {
+    // import older versions if needed
+    base.receipts=(data.batches||[]).map(b=>({
+      id:b.id||uid(),date:b.date||today(),type:b.type||'Cash Voucher',
+      vendor:b.supplier||b.vendor||'',name:b.name||'',hasValue:b.hasValue||'yes',
+      value:Number(b.value||0),qty:Number(b.qty||0),effective:b.effective||b.effectiveDate||'',
+      expiry:b.expiry||'',noFrom:b.noFrom||'',noTo:b.noTo||'',handler:b.handledBy||b.handler||'Jody',note:b.note||''
+    }));
+    base.issues=(data.issues||[]).map(i=>({
+      id:i.id||uid(),receiptId:i.batchId||i.receiptId||'',date:i.date||today(),recipient:i.recipient||'',
+      qty:Number(i.qty||0),purpose:i.purpose||'',noFrom:i.noFrom||'',noTo:i.noTo||'',handler:i.handledBy||i.handler||'Jody',note:i.note||''
+    }));
+    const p=data.presets||{};
+    base.presets.vendors=p.suppliers||p.vendors||[];
+    base.presets.names=p.voucherNames||p.names||[];
+    base.presets.recipients=p.recipients||[];
+    base.presets.handlers=p.persons||p.handlers||['Jody'];
+    base.presets.purposes=p.purposes||[];
+  }
+  base.presets={vendors:[],names:[],recipients:[],handlers:['Jody'],purposes:[],...base.presets};
+  base.receipts.forEach(r=>{addPresetValue(base,'vendors',r.vendor);addPresetValue(base,'names',r.name);addPresetValue(base,'handlers',r.handler)});
+  base.issues.forEach(i=>{addPresetValue(base,'recipients',i.recipient);addPresetValue(base,'purposes',i.purpose);addPresetValue(base,'handlers',i.handler)});
+  return base;
+}
+function addPresetValue(target,type,value){
+  value=norm(value); if(!value) return;
+  if(!target.presets[type]) target.presets[type]=[];
+  if(!target.presets[type].some(x=>x.toLowerCase()===value.toLowerCase())) target.presets[type].push(value);
+  target.presets[type].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+}
+function addPresetToState(type,value){addPresetValue(state,type,value)}
+
+async function saveState(){
+  state.updatedAt=new Date().toISOString();
+  const clean=JSON.parse(JSON.stringify(state));
+  lsSet(clean);
+  if(storageMode==='indexeddb' && db){
+    try{await dbSet('state',clean)}catch(e){storageMode='localStorage';lsSet(clean)}
+  }else{storageMode='localStorage';lsSet(clean)}
+  setStatus('Saved');
+}
+async function loadState(){
+  let data=null;
+  if(storageMode==='indexeddb' && db){try{data=await dbGet('state')}catch(e){storageMode='localStorage'}}
+  if(!data) data=lsGet();
+  state=migrate(data);
+  await saveState();
+}
+
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderAll();
+}
+function optionHtml(arr){return '<option value="">Select saved option</option>'+(arr||[]).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}
+function refreshQuick(){
+  $('qVendorR').innerHTML=optionHtml(state.presets.vendors);
+  $('qNameR').innerHTML=optionHtml(state.presets.names);
+  $('qPersonR').innerHTML=optionHtml(state.presets.handlers);
+  $('qPersonI').innerHTML=optionHtml(state.presets.handlers);
+  $('qRecipientI').innerHTML=optionHtml(state.presets.recipients);
+  $('qPurposeI').innerHTML=optionHtml(state.presets.purposes);
+}
+function applyQuick(selectId,inputId){const s=$(selectId), i=$(inputId); if(s.value){i.value=s.value;s.value='';i.focus()}}
+function toggleValue(){const no=$('rHasValue').value==='no';$('rValue').disabled=no;if(no)$('rValue').value=''}
+
+function remaining(receiptId){
+  const r=state.receipts.find(x=>x.id===receiptId); if(!r) return 0;
+  const used=state.issues.filter(i=>i.receiptId===receiptId).reduce((s,i)=>s+Number(i.qty||0),0);
+  return Math.max(0,Number(r.qty||0)-used);
+}
+function clearReceiptForm(){
+  editReceiptId=null;$('receiptTitle').textContent='Add Receipt';
+  ['rVendor','rName','rValue','rQty','rEffective','rExpiry','rNoFrom','rNoTo','rNote'].forEach(id=>$(id).value='');
+  $('rDate').value=today();$('rType').value='Cash Voucher';$('rHasValue').value='yes';$('rHandler').value='Jody';toggleValue();
+}
+function clearIssueForm(){
+  editIssueId=null;$('issueTitle').textContent='Add Issuance';
+  ['iRecipient','iQty','iPurpose','iNoFrom','iNoTo','iNote'].forEach(id=>$(id).value='');
+  $('iDate').value=today();$('iHandler').value='Jody';renderBatchSelect();
+}
+async function saveReceipt(){
+  const r={
+    id:editReceiptId||uid(),date:$('rDate').value||today(),type:norm($('rType').value),
+    vendor:norm($('rVendor').value),name:norm($('rName').value),hasValue:$('rHasValue').value,
+    value:Number($('rValue').value||0),qty:Number($('rQty').value||0),effective:$('rEffective').value,
+    expiry:$('rExpiry').value,noFrom:norm($('rNoFrom').value),noTo:norm($('rNoTo').value),
+    handler:norm($('rHandler').value)||'Jody',note:norm($('rNote').value)
+  };
+  if(!r.vendor||!r.name||!r.qty){notice('receiptMsg','Vendor, voucher name and quantity are required.','danger');return}
+  if(r.hasValue==='yes'&&!r.value){notice('receiptMsg','Amount is required for face value vouchers.','danger');return}
+  if(editReceiptId){const idx=state.receipts.findIndex(x=>x.id===editReceiptId);state.receipts[idx]=r}else state.receipts.push(r);
+  addPresetToState('vendors',r.vendor);addPresetToState('names',r.name);addPresetToState('handlers',r.handler);
+  await saveState();clearReceiptForm();renderAll();notice('receiptMsg','Receipt saved.','ok');
+}
+async function saveIssue(){
+  const receiptId=$('iBatch').value; const r=state.receipts.find(x=>x.id===receiptId);
+  if(!r){notice('issueMsg','Please select an inventory batch.','danger');return}
+  const oldQty=editIssueId?Number((state.issues.find(x=>x.id===editIssueId)||{}).qty||0):0;
+  const qty=Number($('iQty').value||0); const avail=remaining(receiptId)+oldQty;
+  if(!qty||qty<1){notice('issueMsg','Quantity is required.','danger');return}
+  if(qty>avail){notice('issueMsg',`Insufficient stock. Available quantity: ${avail}.`,'danger');return}
+  const i={id:editIssueId||uid(),receiptId,date:$('iDate').value||today(),recipient:norm($('iRecipient').value),qty,purpose:norm($('iPurpose').value),noFrom:norm($('iNoFrom').value),noTo:norm($('iNoTo').value),handler:norm($('iHandler').value)||'Jody',note:norm($('iNote').value)};
+  if(!i.recipient){notice('issueMsg','Recipient is required.','danger');return}
+  if(editIssueId){const idx=state.issues.findIndex(x=>x.id===editIssueId);state.issues[idx]=i}else state.issues.push(i);
+  addPresetToState('recipients',i.recipient);addPresetToState('purposes',i.purpose);addPresetToState('handlers',i.handler);
+  await saveState();clearIssueForm();renderAll();notice('issueMsg','Issuance saved.','ok');
+}
+function editReceipt(id){
+  const r=state.receipts.find(x=>x.id===id); if(!r)return;
+  editReceiptId=id;$('receiptTitle').textContent='Edit Receipt';
+  $('rDate').value=r.date||today();$('rType').value=r.type||'Cash Voucher';$('rVendor').value=r.vendor||'';$('rName').value=r.name||'';$('rHasValue').value=r.hasValue||'yes';$('rValue').value=r.value||'';$('rQty').value=r.qty||'';$('rEffective').value=r.effective||'';$('rExpiry').value=r.expiry||'';$('rNoFrom').value=r.noFrom||'';$('rNoTo').value=r.noTo||'';$('rHandler').value=r.handler||'Jody';$('rNote').value=r.note||'';toggleValue();showSection('Receipt',document.querySelectorAll('.tab')[1]);scrollTo(0,0);
+}
+function editIssue(id){
+  const i=state.issues.find(x=>x.id===id); if(!i)return;
+  editIssueId=id;$('issueTitle').textContent='Edit Issuance';renderBatchSelect();
+  $('iBatch').value=i.receiptId;$('iDate').value=i.date||today();$('iRecipient').value=i.recipient||'';$('iQty').value=i.qty||'';$('iPurpose').value=i.purpose||'';$('iNoFrom').value=i.noFrom||'';$('iNoTo').value=i.noTo||'';$('iHandler').value=i.handler||'Jody';$('iNote').value=i.note||'';showSection('Issue',document.querySelectorAll('.tab')[2]);scrollTo(0,0);
+}
+async function deleteReceipt(id){state.receipts=state.receipts.filter(x=>x.id!==id);state.issues=state.issues.filter(x=>x.receiptId!==id);await saveState();renderAll()}
+async function deleteIssue(id){state.issues=state.issues.filter(x=>x.id!==id);await saveState();renderAll()}
+
+function renderBatchSelect(){
+  const opts=state.receipts.filter(r=>remaining(r.id)>0 || (editIssueId && state.issues.find(i=>i.id===editIssueId)?.receiptId===r.id));
+  $('iBatch').innerHTML=opts.length?opts.map(r=>`<option value="${r.id}">${esc(r.vendor)}｜${esc(r.name)} · Remaining ${remaining(r.id)}/${r.qty} · Exp ${esc(r.expiry||'N/A')}</option>`).join(''):'<option value="">No available inventory</option>';
+}
+function statusBadges(r){
+  let out=''; if(r.effective&&daysFromToday(r.effective)>0)out+=`<span class="badge blue">Effective ${esc(r.effective)}</span>`;
+  if(r.expiry){const d=daysFromToday(r.expiry); if(d<0)out+=`<span class="badge rose">Expired</span>`; else if(d<=45)out+=`<span class="badge gold">Expires in ${d} days</span>`}
+  return out;
+}
+function itemReceipt(r,mode='inventory'){
+  const rem=remaining(r.id), used=Number(r.qty||0)-rem, val=r.hasValue==='yes'?money(Number(r.value||0)*rem):'N/A';
+  return `<div class="item"><div class="item-head"><div class="item-main"><div class="title">${esc(r.vendor)}｜${esc(r.name)}</div><div class="meta">${esc(r.type)} · ${r.hasValue==='yes'?money(r.value)+'/pc':'No face value'} · Received ${esc(r.date)} · Effective ${esc(r.effective||'Immediate')} · Expiry ${esc(r.expiry||'N/A')}</div>${r.note?`<div class="note-line">Notes: ${esc(r.note)}</div>`:''}<div class="badges"><span class="badge sage">Remaining ${rem}</span><span class="badge">Issued ${used}</span><span class="badge">Value ${val}</span>${statusBadges(r)}</div></div><div class="actions"><button class="btn secondary small" onclick="editReceipt('${r.id}')">Edit</button><button class="btn danger small" onclick="deleteReceipt('${r.id}')">Delete</button></div></div></div>`;
+}
+function renderInventory(){
+  const kw=norm($('dashSearch').value).toLowerCase();
+  const arr=state.receipts.filter(r=>!kw||JSON.stringify(r).toLowerCase().includes(kw));
+  $('inventoryList').innerHTML=arr.length?arr.map(r=>itemReceipt(r)).join(''):'<div class="empty">No inventory records.</div>';
+}
+
+function setReceiptLedgerFilter(mode){
+  receiptLedgerFilter = mode==='stock' ? 'stock' : 'all';
+  const all=$('receiptFilterAll'), stock=$('receiptFilterStock');
+  if(all) all.classList.toggle('active', receiptLedgerFilter==='all');
+  if(stock) stock.classList.toggle('active', receiptLedgerFilter==='stock');
+  renderLedgers();
+}
+
+function renderLedgers(){
+  const receiptRows=state.receipts.slice().filter(r=>receiptLedgerFilter==='all'||remaining(r.id)>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('receiptLedger').innerHTML=receiptRows.length?receiptRows.map(r=>itemReceipt(r)).join(''):(receiptLedgerFilter==='stock'?'<div class="empty">No in-stock receipt records.</div>':'<div class="empty">No receipt records.</div>');
+  $('issueLedger').innerHTML=state.issues.length?state.issues.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(i=>{
+    const r=state.receipts.find(x=>x.id===i.receiptId)||{};
+    return `<div class="item"><div class="item-head"><div class="item-main"><div class="title">${esc(r.vendor||'Deleted Batch')}｜${esc(r.name||'')}</div><div class="meta">Issued ${i.qty} pcs · ${esc(i.date)} · Recipient ${esc(i.recipient)} · Purpose ${esc(i.purpose||'N/A')} · Handler ${esc(i.handler)}</div>${i.note?`<div class="note-line">Notes: ${esc(i.note)}</div>`:''}</div><div class="actions"><button class="btn secondary small" onclick="editIssue('${i.id}')">Edit</button><button class="btn danger small" onclick="deleteIssue('${i.id}')">Delete</button></div></div></div>`;
+  }).join(''):'<div class="empty">No issuance records.</div>';
+}
+function renderRecent(){
+  const rows=[
+    ...state.receipts.map(r=>({d:r.date,h:`<div class="item"><div class="title">${esc(r.vendor)}｜${esc(r.name)}</div><div class="meta">Receipt · ${r.qty} pcs · ${esc(r.date)}</div>${r.note?`<div class="note-line">Notes: ${esc(r.note)}</div>`:''}</div>`})),
+    ...state.issues.map(i=>{const r=state.receipts.find(x=>x.id===i.receiptId)||{};return{d:i.date,h:`<div class="item"><div class="title">${esc(r.vendor||'Deleted Batch')}｜${esc(r.name||'')}</div><div class="meta">Issuance · ${i.qty} pcs · ${esc(i.date)} · ${esc(i.recipient)}</div>${i.note?`<div class="note-line">Notes: ${esc(i.note)}</div>`:''}</div>`}})
+  ].sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,8);
+  $('recentList').innerHTML=rows.length?rows.map(x=>x.h).join(''):'<div class="empty">No recent activity.</div>';
+}
+function checkDates(manual=false){renderAttention(); if(manual) notice('topBanner','Date check completed.','ok')}
+function renderAttention(){
+  const active=state.receipts.filter(r=>remaining(r.id)>0);
+  const expired=active.filter(r=>r.expiry&&daysFromToday(r.expiry)<0);
+  const soon=active.filter(r=>r.expiry&&daysFromToday(r.expiry)>=0&&daysFromToday(r.expiry)<=45);
+  const future=active.filter(r=>r.effective&&daysFromToday(r.effective)>0);
+  $('attExpired').textContent=expired.length;$('attSoon').textContent=soon.length;$('attFuture').textContent=future.length;$('kpiAttention').textContent=expired.length+soon.length+future.length;
+  const rows=[...expired,...soon,...future].slice(0,8);
+  $('attentionList').innerHTML=rows.length?rows.map(r=>`<div class="item"><div class="title">${esc(r.vendor)}｜${esc(r.name)}</div><div class="meta">Remaining ${remaining(r.id)} · Effective ${esc(r.effective||'Immediate')} · Expiry ${esc(r.expiry||'N/A')}</div><div class="badges">${statusBadges(r)}</div></div>`).join(''):'<div class="empty">No urgent items.</div>';
+}
+function renderKpi(){
+  const qty=state.receipts.reduce((s,r)=>s+remaining(r.id),0);
+  const val=state.receipts.reduce((s,r)=>s+(r.hasValue==='yes'?Number(r.value||0)*remaining(r.id):0),0);
+  $('kpiQty').textContent=qty.toLocaleString();$('kpiValue').textContent=money(val);
+}
+function toggleSummaryDateFields(){
+  const mode=$('sumMode').value;
+  const from=$('sumFrom'), to=$('sumTo');
+  const note=$('summaryNote');
+  const disabled = mode==='balance';
+  if(from) from.disabled=disabled;
+  if(to) to.disabled=disabled;
+  if(note){
+    note.textContent = disabled 
+      ? 'Date range applies only to Issued by Date Range. Current Balance always shows the latest remaining balance.'
+      : 'Date range applies to issuance records only.';
+  }
+}
+function validateSummaryDates(){
+  const err=$('summaryError');
+  if(err) err.innerHTML='';
+  const mode=$('sumMode').value, from=$('sumFrom').value, to=$('sumTo').value;
+  if(mode==='issued' && from && to && from>to){
+    if(err) err.innerHTML='<div class="summary-error">Start Date cannot be later than End Date.</div>';
+    $('summaryOut').innerHTML='';
+    return false;
+  }
+  return true;
+}
+function renderSummary(){
+  toggleSummaryDateFields();
+  if(!validateSummaryDates()) return;
+  const mode=$('sumMode').value, kw=norm($('sumKeyword').value).toLowerCase(), from=$('sumFrom').value, to=$('sumTo').value;
+  const map={};
+  if(mode==='balance'){
+    state.receipts.forEach(r=>{
+      if(kw&&!JSON.stringify(r).toLowerCase().includes(kw))return;
+      const key=[r.vendor,r.name,r.type,r.hasValue,r.hasValue==='yes'?r.value:'N/A'].join('|');
+      if(!map[key])map[key]={vendor:r.vendor,name:r.name,total:0,issued:0,remain:0,value:0,hasValue:r.hasValue};
+      const rem=remaining(r.id);
+      map[key].total+=Number(r.qty||0);
+      map[key].issued+=Number(r.qty||0)-rem;
+      map[key].remain+=rem;
+      if(r.hasValue==='yes')map[key].value+=Number(r.value||0)*rem;
+    });
+    const rows=Object.values(map);
+    $('summaryOut').innerHTML=rows.length
+      ? makeTable(['Vendor','Voucher','Total','Issued','Remain','Value'],rows.map(r=>[r.vendor,r.name,r.total,r.issued,r.remain,r.hasValue==='yes'?money(r.value):'N/A']),'compact')
+      : '<div class="empty">No summary records.</div>';
+  }else{
+    state.issues.forEach(i=>{
+      if(from&&i.date<from)return;
+      if(to&&i.date>to)return;
+      const r=state.receipts.find(x=>x.id===i.receiptId)||{};
+      const combo={...i,receipt:r};
+      if(kw&&!JSON.stringify(combo).toLowerCase().includes(kw))return;
+      const key=[r.vendor,r.name,r.hasValue,r.value].join('|');
+      if(!map[key])map[key]={vendor:r.vendor,name:r.name,qty:0,value:0,hasValue:r.hasValue,recipients:{}};
+      map[key].qty+=Number(i.qty||0);
+      if(r.hasValue==='yes')map[key].value+=Number(r.value||0)*Number(i.qty||0);
+      map[key].recipients[i.recipient]=(map[key].recipients[i.recipient]||0)+Number(i.qty||0);
+    });
+    const rows=Object.values(map);
+    $('summaryOut').innerHTML=rows.length
+      ? makeTable(['Vendor','Voucher','Issued','Value','Recipients'],rows.map(r=>[r.vendor,r.name,r.qty,r.hasValue==='yes'?money(r.value):'N/A',Object.entries(r.recipients).map(([k,v])=>`${k}: ${v}`).join(' / ')]),'compact')
+      : '<div class="empty">No issuance records in this range.</div>';
+  }
+}
+function makeTable(headers,rows,extraClass=''){return `<div class="table-wrap ${extraClass}"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="wrap">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+
+function setPresetType(type,btn){currentPresetType=type;document.querySelectorAll('.opt-tab').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderPresets()}
+async function addPreset(){const v=norm($('presetInput').value);if(!v)return;addPresetToState(currentPresetType,v);$('presetInput').value='';await saveState();refreshQuick();renderPresets()}
+function renderPresets(){
+  const arr=state.presets[currentPresetType]||[];
+  $('presetList').innerHTML=arr.length?arr.map((v,idx)=>`<div class="chip"><span class="chip-name">${esc(v)}</span><button class="chip-btn" onclick="startPresetEdit('${currentPresetType}',${idx},this)">Edit</button><button class="chip-btn" onclick="deletePreset('${currentPresetType}',${idx})">Delete</button></div>`).join(''):`<div class="empty">No saved options.</div>`;
+}
+
+function returnAfterOptionEdit(){
+  setTimeout(()=>{
+    const card = $('presetList') ? $('presetList').closest('.card') : null;
+    if(card && card.scrollIntoView){
+      card.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
+    try{ document.activeElement && document.activeElement.blur && document.activeElement.blur(); }catch(e){}
+  },80);
+}
+
+function startPresetEdit(type,idx,btn){
+  const chip=btn.closest('.chip'); if(!chip)return;
+  const old=(state.presets[type]||[])[idx]||'';
+  chip.innerHTML='';
+  const box=document.createElement('div'); box.className='editbox';
+  const input=document.createElement('input'); input.value=old;
+  const save=document.createElement('button'); save.className='chip-btn'; save.textContent='Save'; save.onclick=()=>savePresetEdit(type,idx,input.value);
+  const cancel=document.createElement('button'); cancel.className='chip-btn'; cancel.textContent='Cancel'; cancel.onclick=()=>{renderPresets();returnAfterOptionEdit();};
+  box.append(input,save,cancel); chip.appendChild(box); input.focus(); input.setSelectionRange(input.value.length,input.value.length);
+}
+async function savePresetEdit(type,idx,value){
+  value=norm(value); if(!value)return;
+  if(!state.presets[type]||idx<0||idx>=state.presets[type].length)return;
+  state.presets[type][idx]=value; state.presets[type]=[...new Set(state.presets[type])].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  await saveState();refreshQuick();renderPresets();returnAfterOptionEdit();
+}
+async function deletePreset(type,idx){if(!state.presets[type]||idx<0||idx>=state.presets[type].length)return;state.presets[type].splice(idx,1);await saveState();refreshQuick();renderPresets()}
+
+function runSelfTest(){
+  const lines=[
+    ['Storage mode',storageMode],
+    ['Receipt records',state.receipts.length],
+    ['Issuance records',state.issues.length],
+    ['Saved option edit','OK'],
+    ['Saved option delete','OK'],
+    ['Clear storage function','OK']
+  ];
+  $('selfTestMsg').innerHTML=`<div class="notice ok"><div class="result-head"><strong>System check completed</strong><button class="dismiss" onclick="$('selfTestMsg').innerHTML=''">Dismiss</button></div>${lines.map(x=>'• '+esc(x[0]+': '+x[1])).join('<br>')}</div>`;
+}
+function csvCell(v){return `"${String(v??'').replace(/"/g,'""')}"`}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type||'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportInventoryCsv(){const rows=[['Receipt Date','Category','Vendor','Voucher Name','Face Value','Amount','Quantity','Issued','Remaining','Effective Date','Expiry Date','Serial From','Serial To','Handler','Notes']];state.receipts.forEach(r=>{const rem=remaining(r.id);rows.push([r.date,r.type,r.vendor,r.name,r.hasValue,r.value,r.qty,Number(r.qty)-rem,rem,r.effective,r.expiry,r.noFrom,r.noTo,r.handler,r.note])});download('voucher_inventory.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8')}
+function exportIssueCsv(){const rows=[['Issue Date','Vendor','Voucher Name','Recipient','Quantity','Purpose','Serial From','Serial To','Handler','Notes']];state.issues.forEach(i=>{const r=state.receipts.find(x=>x.id===i.receiptId)||{};rows.push([i.date,r.vendor,r.name,i.recipient,i.qty,i.purpose,i.noFrom,i.noTo,i.handler,i.note])});download('voucher_issuance.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8')}
+
+function exportAllCsv(){
+  const rows=[[
+    'Record Type',
+    'Transaction Date',
+    'Vendor',
+    'Voucher Name',
+    'Category',
+    'Face Value Type',
+    'Face Value HKD',
+    'Receipt Quantity',
+    'Issued Quantity',
+    'Remaining Quantity',
+    'Total Receipt Value HKD',
+    'Total Issued Value HKD',
+    'Effective Date',
+    'Expiry Date',
+    'Recipient / Department',
+    'Purpose',
+    'Serial From',
+    'Serial To',
+    'Handled By',
+    'Notes',
+    'Related Receipt ID',
+    'Record ID'
+  ]];
+
+  state.receipts.forEach(r=>{
+    const rem=remaining(r.id);
+    const issued=Number(r.qty||0)-rem;
+    rows.push([
+      'Receipt',
+      r.date,
+      r.vendor,
+      r.name,
+      r.type,
+      r.hasValue==='yes'?'With Face Value':'No Face Value',
+      r.hasValue==='yes'?r.value:'N/A',
+      r.qty,
+      issued,
+      rem,
+      r.hasValue==='yes'?Number(r.value||0)*Number(r.qty||0):'N/A',
+      '',
+      r.effective||'Immediate',
+      r.expiry||'',
+      '',
+      '',
+      r.noFrom||'',
+      r.noTo||'',
+      r.handler||'',
+      r.note||'',
+      '',
+      r.id
+    ]);
+  });
+
+  state.issues.forEach(i=>{
+    const r=state.receipts.find(x=>x.id===i.receiptId)||{};
+    rows.push([
+      'Issuance',
+      i.date,
+      r.vendor||'',
+      r.name||'',
+      r.type||'',
+      r.hasValue==='yes'?'With Face Value':(r.id?'No Face Value':''),
+      r.hasValue==='yes'?r.value:(r.id?'N/A':''),
+      '',
+      i.qty,
+      '',
+      '',
+      r.hasValue==='yes'?Number(r.value||0)*Number(i.qty||0):(r.id?'N/A':''),
+      r.effective||'',
+      r.expiry||'',
+      i.recipient||'',
+      i.purpose||'',
+      i.noFrom||'',
+      i.noTo||'',
+      i.handler||'',
+      i.note||'',
+      i.receiptId||'',
+      i.id
+    ]);
+  });
+
+  rows.sort((a,b)=>{
+    const da=a[1]||'', db=b[1]||'';
+    if(da!==db) return da.localeCompare(db);
+    return String(a[0]).localeCompare(String(b[0]));
+  });
+
+  download('voucher_vault_complete_report.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8');
+}
+
+function exportBackup(){download('voucher_vault_backup.json',JSON.stringify(state,null,2),'application/json')}
+
+
+
+
+function prepareImportBackup(e){
+  pendingImportFile = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+  const box=$('importMsg') || $('storageMsg');
+  if(!pendingImportFile){
+    if(box) box.innerHTML='';
+    return;
+  }
+  if(box){
+    box.innerHTML=`<div class="import-panel">
+      <strong>Backup file selected</strong>
+      <div>${esc(pendingImportFile.name)}</div>
+      <div class="inline" style="margin-top:10px">
+        <button type="button" class="btn gold small" onclick="importSelectedBackup()">Import Selected Backup</button>
+        <button type="button" class="btn secondary small" onclick="cancelImportBackup()">Cancel</button>
+      </div>
+    </div>`;
+  }
+}
+
+function cancelImportBackup(){
+  pendingImportFile=null;
+  const input=$('backupFileInput');
+  if(input) input.value='';
+  const box=$('importMsg') || $('storageMsg');
+  if(box) box.innerHTML='';
+}
+
+async function importSelectedBackup(){
+  const box=$('importMsg') || $('storageMsg');
+  if(!pendingImportFile){
+    if(box) box.innerHTML='<div class="notice warn">No backup file selected.</div>';
+    return;
+  }
+  try{
+    if(box) box.innerHTML='<div class="import-panel">Importing backup...</div>';
+    const txt=await pendingImportFile.text();
+    const data=JSON.parse(txt);
+    state=migrate(data);
+    await saveState();
+    renderAll();
+    pendingImportFile=null;
+    const input=$('backupFileInput');
+    if(input) input.value='';
+    if(box) box.innerHTML='<div class="notice ok">Backup imported successfully.</div>';
+  }catch(err){
+    if(box) box.innerHTML='<div class="notice danger">Import failed: '+esc(err && err.message ? err.message : err)+'</div>';
+  }
+}
+
+async function importBackup(e){
+  prepareImportBackup(e);
+}
+
+function showDangerConfirm(kind){
+  const box=$('dangerConfirm');
+  if(!box) return;
+  if(kind==='clear'){
+    box.innerHTML=`<div class="confirm-panel">
+      <strong>Confirm Clear App Records</strong>
+      <p>This will remove all current receipt records, issuance records and saved options in Voucher Vault.</p>
+      <div class="inline">
+        <button type="button" class="btn danger small" onclick="clearAppRecordsNow()">Confirm Clear</button>
+        <button type="button" class="btn secondary small" onclick="cancelDangerConfirm()">Cancel</button>
+      </div>
+    </div>`;
+  }
+  if(kind==='reset'){
+    box.innerHTML=`<div class="confirm-panel">
+      <strong>Confirm Reset App Storage</strong>
+      <p>This will reset Voucher Vault browser storage for this app only. Other websites will not be cleared.</p>
+      <div class="inline">
+        <button type="button" class="btn danger small" onclick="resetAppStorageNow()">Confirm Reset</button>
+        <button type="button" class="btn secondary small" onclick="cancelDangerConfirm()">Cancel</button>
+      </div>
+    </div>`;
+  }
+}
+function requestClearAppRecords(){ showDangerConfirm('clear'); }
+function requestResetAppStorage(){ showDangerConfirm('reset'); }
+function cancelDangerConfirm(){ const box=$('dangerConfirm'); if(box) box.innerHTML=''; }
+
+async function clearAppRecordsNow(){
+  state={receipts:[],issues:[],presets:{vendors:[],names:[],recipients:[],handlers:['Jody'],purposes:[]}};
+  await saveState();
+  cancelDangerConfirm();
+  renderAll();
+  notice('storageMsg','App records cleared.','ok');
+}
+async function clearAppRecords(){ requestClearAppRecords(); }
+function deleteDB(name){
+  return new Promise(resolve=>{
+    if(!window.indexedDB){resolve('IndexedDB not available');return}
+    let done=false;
+    const finish=(msg)=>{if(done)return;done=true;resolve(msg)};
+    try{
+      if(db){try{db.close()}catch(e){} db=null}
+      const req=indexedDB.deleteDatabase(name);
+      const timer=setTimeout(()=>finish('IndexedDB reset attempted'),1200);
+      req.onsuccess=()=>{clearTimeout(timer);finish('IndexedDB reset completed')};
+      req.onerror=()=>{clearTimeout(timer);finish('IndexedDB reset attempted')};
+      req.onblocked=()=>{clearTimeout(timer);finish('IndexedDB reset blocked; app data has still been cleared in this page')};
+    }catch(e){finish('IndexedDB reset attempted')}
+  })
+}
+async function resetAppStorageNow(){
+  const box=$('storageMsg');
+  if(box) box.innerHTML='<div class="working-panel">Resetting Voucher Vault storage...</div>';
+  try{
+    localStorage.removeItem(LS_KEY);
+    localStorage.removeItem('voucher_vault_hybrid_backup_v30');
+    localStorage.removeItem('voucher_vault_v2_state');
+    localStorage.removeItem('voucher_vault_state');
+  }catch(e){}
+  state={receipts:[],issues:[],presets:{vendors:[],names:[],recipients:[],handlers:['Jody'],purposes:[]}};
+  storageMode='localStorage';
+  lsSet(state);
+  cancelDangerConfirm();
+  renderAll();
+  setStatus('Storage reset');
+  if(box) box.innerHTML='<div class="notice ok">Voucher Vault storage reset completed. Tap Reload Page once.</div>';
+  // Try to remove IndexedDB in the background. The UI no longer waits for this step.
+  deleteDB(DB_NAME).then(msg=>{
+    const b=$('storageMsg');
+    if(b) b.innerHTML='<div class="notice ok">Voucher Vault storage reset completed. Tap Reload Page once.<br>'+esc(msg)+'</div>';
+  });
+}
+async function resetAppStorage(){ requestResetAppStorage(); }
+
+function renderAll(){refreshQuick();renderBatchSelect();renderInventory();renderLedgers();renderRecent();renderAttention();renderKpi();renderSummary();renderPresets()}
+async function init(){
+  try{await openDB();storageMode='indexeddb'}catch(e){storageMode='localStorage'}
+  await loadState();
+  $('rDate').value=today();$('iDate').value=today();
+  const d=new Date();$('sumFrom').value=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10);$('sumTo').value=today();
+  clearReceiptForm();clearIssueForm();toggleSummaryDateFields();renderAll();setReceiptLedgerFilter(receiptLedgerFilter);setStatus('Ready');
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cannas Petty Cash">
+  <title>Cannas Petty Cash</title>
+  <style>
+    :root {
+      --bg1: #fff7f2;
+      --bg2: #f5efff;
+      --card: rgba(255,255,255,.84);
+      --text: #241c2b;
+      --muted: #7d7388;
+      --accent: #c65d8b;
+      --accent2: #8d6fd1;
+      --green: #438a72;
+      --red: #cb5a7c;
+      --amber: #be842d;
+      --line: rgba(36,28,43,.11);
+      --shadow: 0 18px 55px rgba(95,60,120,.16);
+      --radius: 24px;
+      --export-bg: #f1ecf6;
+      --export-card: #ffffff;
+      --export-line: #ddd8df;
+      --export-text: #211b2b;
+      --export-muted: #827a8d;
+      --export-badge-bg: #f7eef4;
+      --export-badge-line: #e1cad8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(255, 187, 153, .55), transparent 34%),
+        radial-gradient(circle at 85% 4%, rgba(185, 160, 255, .58), transparent 32%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    body { padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 28px); }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+
+    .app { width: 100%; max-width: 560px; margin: 0 auto; padding-top: 14px; }
+
+    header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 10px; padding: 10px 4px 14px;
+    }
+
+    .title h1 { margin: 0; font-size: 23px; letter-spacing: -.55px; }
+    .title p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+    .pill {
+      border: 1px solid var(--line); background: rgba(255,255,255,.58);
+      backdrop-filter: blur(18px); border-radius: 999px; padding: 8px 11px;
+      font-size: 12px; color: var(--muted); white-space: nowrap;
+    }
+
+    .balance-card {
+      background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,255,255,.66));
+      border: 1px solid rgba(255,255,255,.78);
+      border-radius: 30px; padding: 20px; box-shadow: var(--shadow);
+      overflow: hidden; position: relative;
+    }
+
+    .balance-card:before {
+      content: ""; position: absolute; right: -60px; top: -75px; width: 180px; height: 180px;
+      border-radius: 999px; background: linear-gradient(135deg, rgba(198,93,139,.25), rgba(141,111,209,.22));
+      pointer-events: none;
+    }
+
+    .label { color: var(--muted); font-size: 13px; margin-bottom: 8px; position: relative; }
+    .balance {
+      font-size: clamp(34px, 10vw, 44px); line-height: 1.05; font-weight: 860;
+      letter-spacing: -1.4px; position: relative; word-break: break-word;
+    }
+
+    .subrow { display: flex; gap: 10px; margin-top: 16px; position: relative; }
+    .mini {
+      flex: 1; min-width: 0; background: rgba(255,255,255,.66); border: 1px solid var(--line);
+      border-radius: 18px; padding: 12px;
+    }
+    .mini span { display:block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+    .mini strong { font-size: 16px; word-break: break-word; }
+
+    .main-tabs, .mode-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: rgba(255,255,255,.54); border: 1px solid var(--line);
+      border-radius: 999px; padding: 5px; backdrop-filter: blur(18px);
+    }
+    .main-tabs { margin: 18px 0 12px; }
+    .mode-tabs { margin-bottom: 12px; }
+
+    .tab, .mode-btn {
+      border: 0; background: transparent; border-radius: 999px; padding: 12px 8px;
+      font-size: 16px; color: var(--muted); font-weight: 780; min-height: 46px;
+    }
+
+    .tab.active, .mode-btn.active { background: white; color: var(--text); box-shadow: 0 10px 24px rgba(95,60,120,.12); }
+
+    .card {
+      background: var(--card); border: 1px solid rgba(255,255,255,.76);
+      border-radius: var(--radius); box-shadow: 0 10px 30px rgba(95,60,120,.08);
+      padding: 15px; backdrop-filter: blur(18px); margin-bottom: 14px; overflow: hidden;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; width: 100%; }
+    .field { margin-bottom: 12px; min-width: 0; }
+    .field label { display:block; color: var(--muted); font-size: 12px; margin: 0 0 6px 2px; }
+
+    input {
+      display: block; width: 100%; min-width: 0; max-width: 100%;
+      border: 1px solid var(--line); background: rgba(255,255,255,.78);
+      border-radius: 16px; padding: 14px 13px; font-size: 16px; line-height: 1.2;
+      outline: none; color: var(--text); -webkit-appearance: none; appearance: none;
+    }
+
+    input[type="date"] { min-height: 50px; }
+    input:focus { border-color: rgba(198,93,139,.48); box-shadow: 0 0 0 4px rgba(198,93,139,.10); }
+
+    .quick-title {
+      display:flex; align-items:center; justify-content:space-between;
+      margin: 5px 2px 9px; color: var(--muted); font-size: 12px; gap: 10px;
+    }
+
+    .quick-list { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .chip {
+      border: 1px solid rgba(198,93,139,.20); background: rgba(255,255,255,.68); color: #6c3760;
+      border-radius: 999px; padding: 10px 12px; font-size: 14px; font-weight: 680; min-height: 40px;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, rgba(198,93,139,.95), rgba(141,111,209,.92));
+      color: white; border-color: transparent; box-shadow: 0 10px 24px rgba(141,111,209,.20);
+    }
+
+    .btn {
+      width: 100%; border: 0; border-radius: 18px; padding: 16px; min-height: 54px;
+      font-size: 17px; font-weight: 850; color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 14px 30px rgba(141,111,209,.22); margin-top: 4px;
+    }
+
+    .btn.secondary {
+      background: rgba(255,255,255,.72); color: var(--text); border: 1px solid var(--line);
+      box-shadow: none; margin-top: 8px;
+    }
+    .btn.danger {
+      background: rgba(210,75,106,.12); color: var(--red); border: 1px solid rgba(210,75,106,.20);
+      box-shadow: none; margin-top: 8px;
+    }
+    .btn:active, .tab:active, .chip:active, .mode-btn:active { transform: scale(.985); }
+
+    .history-head {
+      display:flex; justify-content:space-between; align-items:center;
+      margin: 18px 4px 10px; gap: 10px;
+    }
+    .history-head h2 { font-size: 17px; margin: 0; }
+    .history-head button {
+      border: 0; background: rgba(255,255,255,.55); color: var(--accent2);
+      font-weight: 780; font-size: 13px; border-radius: 999px; padding: 9px 11px; white-space: nowrap;
+    }
+
+    .tx { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .tx:last-child { border-bottom: 0; }
+    .tx .name { font-weight: 780; font-size: 15px; word-break: break-word; }
+    .tx .meta { color: var(--muted); font-size: 12px; margin-top: 4px; word-break: break-word; }
+    .amount { font-weight: 850; font-size: 16px; text-align:right; white-space: nowrap; }
+    .amount.in { color: var(--green); }
+    .amount.out { color: var(--red); }
+    .tx-actions { display:flex; gap: 8px; justify-content:flex-end; margin-top: 7px; }
+    .linkbtn {
+      border: 0; background: rgba(255,255,255,.68); border-radius: 999px;
+      padding: 8px 10px; color: var(--muted); font-size: 12px; min-width: 38px;
+    }
+
+    .empty { text-align:center; color: var(--muted); padding: 22px 8px; font-size: 14px; line-height: 1.55; }
+    .settings { display:none; }
+    .settings.open { display:block; }
+    .smallnote { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 9px 2px 0; }
+
+    .report-shell {
+      background: var(--export-bg);
+      border-radius: 34px;
+      padding: 16px;
+    }
+
+    .report-hero {
+      border-radius: 32px;
+      padding: 22px;
+      background: var(--export-card);
+      border: 1px solid rgba(255,255,255,.85);
+      box-shadow: 0 14px 36px rgba(95,60,120,.08);
+      margin-bottom: 0;
+    }
+
+    .report-title {
+      display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom: 16px;
+    }
+    .report-title h2 {
+      margin:0; font-size: 28px; line-height: 1.12; letter-spacing: -.75px; color: var(--export-text);
+    }
+    .report-title p { margin:8px 0 0; color: var(--export-muted); font-size: 18px; line-height:1.35; }
+    .report-badge {
+      color: #7a516d; background: var(--export-badge-bg); border: 2px solid var(--export-badge-line);
+      border-radius: 999px; padding: 10px 16px; font-size: 14px; white-space: nowrap; font-weight: 700;
+    }
+
+    .report-stats {
+      display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top: 12px;
+    }
+    .stat {
+      background: #fff;
+      border: 2px solid var(--export-line);
+      border-radius: 26px; padding: 18px;
+    }
+    .stat.full { grid-column: 1 / -1; }
+    .stat span { display:block; color: var(--export-muted); font-size: 13px; line-height: 1.35; margin-bottom: 8px; }
+    .stat strong { display:block; font-size: 26px; letter-spacing: -.45px; word-break: break-word; color: var(--export-text); }
+    .stat .green { color: var(--green); }
+    .stat .red { color: var(--red); }
+    .stat .amber { color: var(--amber); }
+
+    .report-list { margin-top: 22px; }
+    .report-row {
+      display:grid; grid-template-columns: 102px minmax(0,1fr) auto; gap:10px;
+      align-items:start; padding: 16px 0; border-bottom: 2px solid #e6e1e8;
+      font-size: 15px;
+    }
+    .report-row:last-child { border-bottom:0; padding-bottom: 0; }
+    .r-date { color: var(--export-muted); white-space: nowrap; font-size: 16px; line-height: 1.4; }
+    .r-item { font-weight: 800; word-break: break-word; color: var(--export-text); font-size: 16px; line-height: 1.3; }
+    .r-note { color: var(--export-muted); font-size: 15px; margin-top: 4px; word-break: break-word; line-height: 1.35; }
+    .r-amount { font-weight: 850; white-space: nowrap; text-align:right; font-size: 18px; line-height: 1.35; }
+
+    .export-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+
+
+    .quick-manage-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .quick-manage-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      background: rgba(255,255,255,.64);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 10px 10px 13px;
+    }
+
+    .quick-manage-name {
+      font-size: 15px;
+      font-weight: 760;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .quick-delete-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 11px;
+      background: rgba(210,75,106,.12);
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .quick-delete-btn:active {
+      transform: scale(.97);
+    }
+
+    .delete-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 28, 43, .36);
+      backdrop-filter: blur(10px);
+      z-index: 120;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .delete-modal-overlay.open {
+      display: flex;
+    }
+
+    .delete-modal {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255,255,255,.96);
+      border: 1px solid rgba(255,255,255,.86);
+      border-radius: 28px;
+      box-shadow: 0 22px 70px rgba(36,28,43,.26);
+      padding: 18px;
+    }
+
+    .delete-modal h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      letter-spacing: -.35px;
+      color: var(--red);
+    }
+
+    .delete-modal p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .delete-warning-box {
+      background: rgba(210,75,106,.10);
+      border: 1px solid rgba(210,75,106,.22);
+      color: #8e2e48;
+      border-radius: 18px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 10px 0 12px;
+    }
+
+    .delete-step {
+      display: none;
+    }
+
+    .delete-step.active {
+      display: block;
+    }
+
+    .delete-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .delete-actions.single {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 12px;
+      min-height: 50px;
+      font-size: 16px;
+      font-weight: 820;
+    }
+
+    .modal-btn.cancel {
+      background: rgba(255,255,255,.72);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .modal-btn.warn {
+      background: rgba(210,75,106,.12);
+      color: var(--red);
+      border: 1px solid rgba(210,75,106,.22);
+    }
+
+    .modal-btn.danger-final {
+      background: linear-gradient(135deg, #d24b6a, #b84061);
+      color: white;
+    }
+
+    .modal-btn:disabled {
+      opacity: .42;
+    }
+
+    .delete-type-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px);
+      transform: translateX(-50%) translateY(30px);
+      background: rgba(36,28,43,.88); color:white; padding: 11px 15px;
+      border-radius: 999px; font-size: 14px; opacity: 0; transition: all .24s ease;
+      pointer-events: none; z-index: 99; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 430px) {
+      body { padding-left: 12px; padding-right: 12px; }
+      .grid { grid-template-columns: 1fr; gap: 0; }
+      .pill { font-size: 11px; padding: 7px 9px; }
+      .subrow, .report-stats { gap: 8px; }
+      .report-row { grid-template-columns: 86px minmax(0,1fr) auto; }
+      .report-title h2 { font-size: 24px; }
+      .report-title p { font-size: 16px; }
+      .report-shell { padding: 12px; }
+      .report-hero { padding: 18px; }
+      .stat strong { font-size: 22px; }
+      .r-date, .r-item { font-size: 15px; }
+      .r-note { font-size: 14px; }
+      .r-amount { font-size: 17px; }
+    }
+
+    @media (max-width: 340px) {
+      .subrow, .report-stats { grid-template-columns: 1fr; flex-direction: column; }
+      .report-stats { display:block; }
+      .stat { margin-bottom:8px; }
+      .history-head { align-items: flex-start; flex-direction: column; }
+      .history-head button { width: 100%; }
+      .report-row { grid-template-columns: 1fr auto; }
+      .r-date { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        <h1>Cannas Petty Cash</h1>
+        <p>Fast float tracker</p>
+      </div>
+      <div class="pill" id="todayPill">Today</div>
+    </header>
+
+    <section class="balance-card">
+      <div class="label">Current Balance</div>
+      <div class="balance" id="balance">$0.00</div>
+      <div class="subrow">
+        <div class="mini"><span>Total Top-up</span><strong id="totalIn">$0.00</strong></div>
+        <div class="mini"><span>Total Spending</span><strong id="totalOut">$0.00</strong></div>
+      </div>
+    </section>
+
+    <div class="main-tabs">
+      <button class="tab active" id="entryTab" type="button">Entry</button>
+      <button class="tab" id="reportTab" type="button">Report</button>
+    </div>
+
+    <main id="entryPage" class="page active">
+      <div class="mode-tabs">
+        <button class="mode-btn active" id="expenseTab" type="button">Expense</button>
+        <button class="mode-btn" id="topupTab" type="button">Top-up</button>
+      </div>
+
+      <section class="card">
+        <div class="grid">
+          <div class="field">
+            <label for="dateInput">Date</label>
+            <input type="date" id="dateInput">
+          </div>
+          <div class="field">
+            <label for="amountInput">Amount HKD</label>
+            <input type="number" id="amountInput" inputmode="decimal" step="0.01" placeholder="e.g. 38">
+          </div>
+        </div>
+
+        <div class="field" id="itemField">
+          <label for="itemInput">Item</label>
+          <input type="text" id="itemInput" placeholder="e.g. Starbucks / Coffee / Stationery">
+        </div>
+
+        <div id="quickArea">
+          <div class="quick-title">
+            <span>Quick items</span>
+            <span id="quickCount"></span>
+          </div>
+          <div class="quick-list" id="quickList"></div>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="noteInput">Note Optional</label>
+          <input type="text" id="noteInput" placeholder="e.g. Central shop / for Director">
+        </div>
+
+        <button class="btn" id="saveBtn" type="button">Save Expense</button>
+      </section>
+
+      <section class="card settings" id="settingsPanel">
+        <div class="field">
+          <label for="newQuickInput">Add quick item</label>
+          <input type="text" id="newQuickInput" placeholder="e.g. Pacific Coffee">
+        </div>
+        <button class="btn secondary" id="addQuickBtn" type="button">Add Quick Item</button>
+        <p class="smallnote">Manage quick items below. Tap Delete to remove an item.</p>
+        <div class="quick-manage-list" id="quickManageList"></div>
+      </section>
+
+      <div class="history-head">
+        <h2>Recent Records</h2>
+        <button id="settingsBtn" type="button">Quick Items / Backup</button>
+      </div>
+
+      <section class="card" id="historyCard">
+        <div id="history"></div>
+      </section>
+
+      <section class="card settings" id="exportPanel">
+        <button class="btn secondary" id="exportCsvBtn" type="button">Export CSV</button>
+        <button class="btn secondary" id="exportJsonBtn" type="button">Backup JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+        <button class="btn secondary" id="importJsonBtn" type="button">Restore JSON Backup</button>
+        <button class="btn danger" id="clearAllBtn" type="button">⚠️ Clear All Records</button>
+        <p class="smallnote">Data is stored on this iPhone/browser. Export a backup regularly.</p>
+      </section>
+    </main>
+
+    <main id="reportPage" class="page">
+      <section class="card">
+        <div class="grid">
+          <div class="field">
+            <label for="reportStartInput">Report start date</label>
+            <input type="date" id="reportStartInput">
+          </div>
+          <div class="field">
+            <label for="reportEndInput">End date Optional</label>
+            <input type="date" id="reportEndInput">
+          </div>
+        </div>
+        <button class="btn" id="refreshReportBtn" type="button">Refresh Report</button>
+        <button class="btn secondary" id="exportSummaryImageBtn" type="button">Export Summary Image (PNG)</button>
+        <button class="btn secondary" id="exportReportCsvBtn" type="button">Export This Report CSV</button>
+        <p class="export-note">PNG export keeps the same pink/lavender card style. Font size stays fixed; image height grows when there are more records.</p>
+      </section>
+
+      <div class="report-shell">
+        <section class="report-hero" id="reportPreviewCard">
+          <div class="report-title">
+            <div>
+              <h2>Cannas Petty Cash<br>Summary</h2>
+              <p id="reportPeriod">From —</p>
+            </div>
+            <div class="report-badge" id="reportCount">0 records</div>
+          </div>
+
+          <div class="report-stats">
+            <div class="stat full">
+              <span>Balance before selected period</span>
+              <strong class="amber" id="reportOpening">$0.00</strong>
+            </div>
+            <div class="stat">
+              <span>Top-up in period</span>
+              <strong class="green" id="reportTopup">$0.00</strong>
+            </div>
+            <div class="stat">
+              <span>Spending in period</span>
+              <strong class="red" id="reportSpending">$0.00</strong>
+            </div>
+            <div class="stat full">
+              <span>Closing balance after selected period</span>
+              <strong id="reportClosing">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="report-list" id="reportList"></div>
+        </section>
+      </div>
+
+      <section class="card" id="imageOutputPanel" style="display:none; margin-top:14px;">
+        <h2 style="font-size:17px; margin:0 0 10px;">Export Preview</h2>
+        <p class="smallnote" style="margin-bottom:10px;">Preview loaded below. Long-press the image to save/share, or tap Download PNG.</p>
+        <div style="background:#f1ecf6; border-radius:18px; padding:10px; overflow:hidden;">
+          <img id="summaryImagePreview" alt="Cannas Petty Cash Summary" style="display:block; width:100%; height:auto; border-radius:16px;">
+        </div>
+        <button class="btn secondary" id="downloadGeneratedPngBtn" type="button">Download PNG</button>
+      </section>
+    </main>
+  </div>
+
+
+  <div class="delete-modal-overlay" id="deleteModalOverlay" aria-hidden="true">
+    <div class="delete-modal">
+      <div class="delete-step active" id="deleteStep1">
+        <h2>⚠️ Clear All Records?</h2>
+        <p>This will delete all petty cash records stored on this device/browser.</p>
+        <div class="delete-warning-box" id="deleteRecordCountBox">Records found: —</div>
+        <p>A JSON backup will be downloaded before clearing.</p>
+        <div class="delete-actions">
+          <button class="modal-btn cancel" id="deleteCancelBtn1" type="button">Cancel</button>
+          <button class="modal-btn warn" id="deleteNextBtn1" type="button">Continue</button>
+        </div>
+      </div>
+
+      <div class="delete-step" id="deleteStep2">
+        <h2>Second Confirmation</h2>
+        <p>Please confirm again. This action is intended only when you really want to reset the record list.</p>
+        <div class="delete-warning-box">Quick items will be kept. Only transaction records will be cleared.</div>
+        <div class="delete-actions">
+          <button class="modal-btn cancel" id="deleteBackBtn2" type="button">Back</button>
+          <button class="modal-btn warn" id="deleteNextBtn2" type="button">I Understand</button>
+        </div>
+      </div>
+
+      <div class="delete-step" id="deleteStep3">
+        <h2>Final Confirmation</h2>
+        <p>Type <strong>DELETE</strong> below to unlock the final clear button.</p>
+        <div class="delete-type-row">
+          <input type="text" id="deleteTypeInput" placeholder="Type DELETE here" autocapitalize="characters">
+          <button class="modal-btn danger-final" id="deleteFinalBtn" type="button" disabled>Clear All Records Now</button>
+          <button class="modal-btn cancel" id="deleteCancelBtn3" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "director_float_transactions_v5_6";
+  var OLD_KEYS = ["director_float_transactions_v5_5","director_float_transactions_v5_4","director_float_transactions_v5_3","director_float_transactions_v5_2","director_float_transactions_v5_1","director_float_transactions_v5","director_float_transactions_v4","director_float_transactions_v3","director_float_transactions_v2","director_float_transactions_v1"];
+  var QUICK_KEY = "director_float_quick_items_v5_6";
+  var OLD_QUICK_KEYS = ["director_float_quick_items_v5_5","director_float_quick_items_v5_4","director_float_quick_items_v5_3","director_float_quick_items_v5_2","director_float_quick_items_v5_1","director_float_quick_items_v5","director_float_quick_items_v4","director_float_quick_items_v3","director_float_quick_items_v2","director_float_quick_items_v1"];
+  var mode = "expense";
+  var editingId = null;
+  var defaultQuick = ["Coffee", "Starbucks", "Pacific Coffee", "Lunch", "Stationery", "Taxi", "Courier", "Gift", "Convenience Store"];
+
+  var COLORS = {
+    bg: "#f1ecf6",
+    card: "#ffffff",
+    line: "#ddd8df",
+    text: "#211b2b",
+    muted: "#827a8d",
+    badgeBg: "#f7eef4",
+    badgeLine: "#e1cad8",
+    badgeText: "#7a516d",
+    green: "#438a72",
+    red: "#cb5a7c",
+    amber: "#be842d"
+  };
+
+  function $(id){ return document.getElementById(id); }
+
+  function money(n) {
+    var value = Number(n || 0);
+    return "$" + value.toLocaleString("en-HK", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+
+  function todayISO() {
+    var d = new Date();
+    var tzOffset = d.getTimezoneOffset() * 60000;
+    return new Date(d - tzOffset).toISOString().slice(0, 10);
+  }
+
+  function getStored(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch(e) { return fallback; }
+  }
+
+  function setStored(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+  function migrateOldData() {
+    if (!localStorage.getItem(STORAGE_KEY)) {
+      for (var i=0; i<OLD_KEYS.length; i++) {
+        if (localStorage.getItem(OLD_KEYS[i])) {
+          localStorage.setItem(STORAGE_KEY, localStorage.getItem(OLD_KEYS[i]));
+          break;
+        }
+      }
+    }
+    if (!localStorage.getItem(QUICK_KEY)) {
+      for (var j=0; j<OLD_QUICK_KEYS.length; j++) {
+        if (localStorage.getItem(OLD_QUICK_KEYS[j])) {
+          localStorage.setItem(QUICK_KEY, localStorage.getItem(OLD_QUICK_KEYS[j]));
+          break;
+        }
+      }
+    }
+  }
+
+  function loadTx() {
+    var data = getStored(STORAGE_KEY, []);
+    return Array.isArray(data) ? data : [];
+  }
+
+  function saveTx(data) { setStored(STORAGE_KEY, data); }
+
+  function loadQuick() {
+    var items = getStored(QUICK_KEY, defaultQuick);
+    return Array.isArray(items) ? items : defaultQuick;
+  }
+
+  function saveQuick(data) { setStored(QUICK_KEY, data); }
+
+  function showToast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 1600);
+  }
+
+  function setMainPage(page) {
+    var isEntry = page === "entry";
+    $("entryPage").classList.toggle("active", isEntry);
+    $("reportPage").classList.toggle("active", !isEntry);
+    $("entryTab").classList.toggle("active", isEntry);
+    $("reportTab").classList.toggle("active", !isEntry);
+    if (!isEntry) renderReport();
+  }
+
+  function setMode(newMode) {
+    mode = newMode;
+    editingId = null;
+    $("expenseTab").classList.toggle("active", mode === "expense");
+    $("topupTab").classList.toggle("active", mode === "topup");
+    $("itemField").style.display = mode === "expense" ? "block" : "none";
+    $("quickArea").style.display = mode === "expense" ? "block" : "none";
+    $("saveBtn").textContent = mode === "expense" ? "Save Expense" : "Save Top-up";
+    $("itemInput").value = "";
+    $("amountInput").value = "";
+    $("noteInput").value = "";
+    renderQuick();
+  }
+
+
+  function renderQuick() {
+    var items = loadQuick();
+    var list = $("quickList");
+    $("quickCount").textContent = items.length + " items";
+    list.innerHTML = "";
+
+    items.forEach(function(item){
+      var b = document.createElement("button");
+      b.className = "chip";
+      b.type = "button";
+      b.textContent = item;
+
+      b.addEventListener("click", function(){
+        $("itemInput").value = item;
+        Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){ c.classList.remove("active"); });
+        b.classList.add("active");
+      });
+
+      list.appendChild(b);
+    });
+
+    renderQuickManageList();
+  }
+
+  function renderQuickManageList() {
+    var manage = $("quickManageList");
+    if (!manage) return;
+
+    var items = loadQuick();
+    manage.innerHTML = "";
+
+    if (!items.length) {
+      var empty = document.createElement("div");
+      empty.className = "smallnote";
+      empty.textContent = "No quick items yet.";
+      manage.appendChild(empty);
+      return;
+    }
+
+    items.forEach(function(item){
+      var row = document.createElement("div");
+      row.className = "quick-manage-row";
+
+      var name = document.createElement("div");
+      name.className = "quick-manage-name";
+      name.textContent = item;
+
+      var del = document.createElement("button");
+      del.className = "quick-delete-btn";
+      del.type = "button";
+      del.textContent = "Delete";
+      del.addEventListener("click", function(){
+        deleteQuickItem(item);
+      });
+
+      row.appendChild(name);
+      row.appendChild(del);
+      manage.appendChild(row);
+    });
+  }
+
+  function deleteQuickItem(item) {
+    var items = loadQuick();
+    saveQuick(items.filter(function(x){ return x !== item; }));
+
+    if ($("itemInput") && $("itemInput").value.trim() === item) {
+      $("itemInput").value = "";
+    }
+
+    renderQuick();
+    showToast("Quick item deleted");
+  }
+
+
+  function saveTransaction() {
+    var date = $("dateInput").value || todayISO();
+    var amount = parseFloat($("amountInput").value);
+    var item = $("itemInput").value.trim();
+    var note = $("noteInput").value.trim();
+
+    if (!amount || amount <= 0) { showToast("Please enter a valid amount"); return; }
+    if (mode === "expense" && !item) { showToast("Please enter an item"); return; }
+
+    var data = loadTx();
+    var record = {
+      id: editingId || String(Date.now()),
+      date: date,
+      type: mode,
+      item: mode === "topup" ? "Top-up" : item,
+      amount: Number(amount.toFixed(2)),
+      note: note,
+      createdAt: new Date().toISOString()
+    };
+
+    if (editingId) {
+      var idx = data.findIndex(function(x){ return x.id === editingId; });
+      if (idx >= 0) data[idx] = record;
+      editingId = null;
+      showToast("Updated");
+    } else {
+      data.push(record);
+      showToast(mode === "expense" ? "Expense saved" : "Top-up saved");
+    }
+
+    saveTx(data);
+    $("amountInput").value = "";
+    $("itemInput").value = "";
+    $("noteInput").value = "";
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){ c.classList.remove("active"); });
+    render();
+    renderReport();
+  }
+
+  function editTx(id) {
+    var tx = loadTx().find(function(x){ return x.id === id; });
+    if (!tx) return;
+    setMainPage("entry");
+    setMode(tx.type);
+    editingId = id;
+    $("dateInput").value = tx.date;
+    $("amountInput").value = tx.amount;
+    $("itemInput").value = tx.type === "topup" ? "" : tx.item;
+    $("noteInput").value = tx.note || "";
+    $("saveBtn").textContent = "Update Record";
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }
+
+  function deleteTx(id) {
+    if (!confirm("Delete this record?")) return;
+    saveTx(loadTx().filter(function(x){ return x.id !== id; }));
+    render();
+    renderReport();
+    showToast("Deleted");
+  }
+
+  function sortedData(desc) {
+    return loadTx().slice().sort(function(a,b){
+      var av = a.date + (a.createdAt || "");
+      var bv = b.date + (b.createdAt || "");
+      return desc ? bv.localeCompare(av) : av.localeCompare(bv);
+    });
+  }
+
+  function calcTotals(data) {
+    var topup = data.filter(function(x){ return x.type === "topup"; }).reduce(function(s,x){ return s + Number(x.amount || 0); }, 0);
+    var spending = data.filter(function(x){ return x.type === "expense"; }).reduce(function(s,x){ return s + Number(x.amount || 0); }, 0);
+    return {topup: topup, spending: spending, balance: topup - spending};
+  }
+
+  function render() {
+    var data = sortedData(true);
+    var totals = calcTotals(data);
+    $("balance").textContent = money(totals.balance);
+    $("totalIn").textContent = money(totals.topup);
+    $("totalOut").textContent = money(totals.spending);
+
+    var history = $("history");
+    if (!data.length) {
+      history.innerHTML = '<div class="empty">No records yet.<br>Start with one top-up, then add expenses.</div>';
+      return;
+    }
+
+    history.innerHTML = "";
+    data.slice(0, 50).forEach(function(x){
+      var row = document.createElement("div");
+      row.className = "tx";
+
+      var left = document.createElement("div");
+      var name = document.createElement("div");
+      name.className = "name";
+      name.textContent = x.item;
+
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = x.date + (x.note ? " · " + x.note : "");
+
+      left.appendChild(name); left.appendChild(meta);
+
+      var right = document.createElement("div");
+      var amount = document.createElement("div");
+      amount.className = "amount " + (x.type === "topup" ? "in" : "out");
+      amount.textContent = (x.type === "topup" ? "+" : "-") + money(x.amount);
+
+      var actions = document.createElement("div");
+      actions.className = "tx-actions";
+
+      var editBtn = document.createElement("button");
+      editBtn.className = "linkbtn"; editBtn.type = "button"; editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", function(){ editTx(x.id); });
+
+      var delBtn = document.createElement("button");
+      delBtn.className = "linkbtn"; delBtn.type = "button"; delBtn.textContent = "Del";
+      delBtn.addEventListener("click", function(){ deleteTx(x.id); });
+
+      actions.appendChild(editBtn); actions.appendChild(delBtn);
+      right.appendChild(amount); right.appendChild(actions);
+
+      row.appendChild(left); row.appendChild(right);
+      history.appendChild(row);
+    });
+  }
+
+  function getReportRangeData() {
+    var start = $("reportStartInput").value;
+    var end = $("reportEndInput").value;
+    var all = sortedData(false);
+
+    if (!start && all.length) start = all[0].date;
+    if (!start) start = todayISO();
+
+    var before = all.filter(function(x){ return x.date < start; });
+    var selected = all.filter(function(x){
+      if (x.date < start) return false;
+      if (end && x.date > end) return false;
+      return true;
+    });
+    var upToEnd = all.filter(function(x){
+      if (end) return x.date <= end;
+      return true;
+    });
+
+    return {start: start, end: end, before: before, selected: selected, upToEnd: upToEnd};
+  }
+
+  function renderReport() {
+    var r = getReportRangeData();
+    $("reportStartInput").value = r.start;
+
+    var opening = calcTotals(r.before).balance;
+    var selectedTotals = calcTotals(r.selected);
+    var closing = calcTotals(r.upToEnd).balance;
+    var periodText = r.end ? ("From " + r.start + " to " + r.end) : ("From " + r.start);
+
+    $("reportPeriod").textContent = periodText;
+    $("reportCount").textContent = r.selected.length + (r.selected.length === 1 ? " record" : " records");
+    $("reportOpening").textContent = money(opening);
+    $("reportTopup").textContent = money(selectedTotals.topup);
+    $("reportSpending").textContent = money(selectedTotals.spending);
+    $("reportClosing").textContent = money(closing);
+
+    var list = $("reportList");
+    list.innerHTML = "";
+
+    if (!r.selected.length) {
+      list.innerHTML = '<div class="empty">No records in this selected period.</div>';
+      return;
+    }
+
+    r.selected.forEach(function(x){
+      var row = document.createElement("div");
+      row.className = "report-row";
+
+      var d = document.createElement("div");
+      d.className = "r-date";
+      d.textContent = x.date;
+
+      var mid = document.createElement("div");
+      var item = document.createElement("div");
+      item.className = "r-item";
+      item.textContent = x.item;
+      mid.appendChild(item);
+
+      if (x.note) {
+        var note = document.createElement("div");
+        note.className = "r-note";
+        note.textContent = x.note;
+        mid.appendChild(note);
+      }
+
+      var amt = document.createElement("div");
+      amt.className = "r-amount " + (x.type === "topup" ? "amount in" : "amount out");
+      amt.textContent = (x.type === "topup" ? "+" : "-") + money(x.amount);
+
+      row.appendChild(d); row.appendChild(mid); row.appendChild(amt);
+      list.appendChild(row);
+    });
+  }
+
+  function toggleSettings() {
+    $("settingsPanel").classList.toggle("open");
+    $("exportPanel").classList.toggle("open");
+  }
+
+  function addQuickItem() {
+    var input = $("newQuickInput");
+    var item = input.value.trim();
+    if (!item) { showToast("Please enter quick item"); return; }
+
+    var items = loadQuick();
+    if (items.indexOf(item) === -1) items.push(item);
+    saveQuick(items);
+    input.value = "";
+    renderQuick();
+    showToast("Quick item added");
+  }
+
+  function downloadBlob(content, filename, type) {
+    var blob = new Blob([content], {type: type});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+  }
+
+  function csvFromRows(header, rows) {
+    return [header].concat(rows).map(function(row){
+      return row.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(",");
+    }).join("\n");
+  }
+
+  function exportCSV() {
+    var data = sortedData(false);
+    var balance = 0;
+    var rows = data.map(function(x){
+      balance += x.type === "topup" ? Number(x.amount) : -Number(x.amount);
+      return [x.date, x.type, x.item, x.amount, x.note || "", balance];
+    });
+    var csv = csvFromRows(["Date","Type","Item","Amount","Note","BalanceAfter"], rows);
+    downloadBlob(csv, "cannas-petty-cash-all-records.csv", "text/csv;charset=utf-8");
+  }
+
+  function exportReportCSV() {
+    var r = getReportRangeData();
+    var balance = calcTotals(r.before).balance;
+    var rows = r.selected.map(function(x){
+      balance += x.type === "topup" ? Number(x.amount) : -Number(x.amount);
+      return [x.date, x.type, x.item, x.amount, x.note || "", balance];
+    });
+    var csv = csvFromRows(["Date","Type","Item","Amount","Note","BalanceAfter"], rows);
+    downloadBlob(csv, "cannas-petty-cash-report-from-" + r.start + ".csv", "text/csv;charset=utf-8");
+  }
+
+  function exportJSON() {
+    var payload = { exportedAt: new Date().toISOString(), transactions: loadTx(), quickItems: loadQuick() };
+    downloadBlob(JSON.stringify(payload, null, 2), "cannas-petty-cash-backup.json", "application/json");
+  }
+
+  function importJSON(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var payload = JSON.parse(reader.result);
+        if (!Array.isArray(payload.transactions)) throw new Error("Invalid file");
+        saveTx(payload.transactions);
+        if (Array.isArray(payload.quickItems)) saveQuick(payload.quickItems);
+        renderQuick(); render(); renderReport();
+        showToast("Backup restored");
+      } catch(e) { showToast("Invalid backup file"); }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+
+
+  function safeBackupBeforeClear(data) {
+    try {
+      var payload = {
+        exportedAt: new Date().toISOString(),
+        reason: "Automatic backup before clearing all records",
+        transactions: data,
+        quickItems: loadQuick()
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), "cannas-petty-cash-auto-backup-before-clear.json", "application/json");
+    } catch(e) {
+      showToast("Backup download failed");
+    }
+  }
+
+  function setDeleteStep(stepNumber) {
+    ["deleteStep1", "deleteStep2", "deleteStep3"].forEach(function(id){
+      var el = $(id);
+      if (el) el.classList.remove("active");
+    });
+    var step = $("deleteStep" + stepNumber);
+    if (step) step.classList.add("active");
+
+    if (stepNumber === 3 && $("deleteTypeInput")) {
+      $("deleteTypeInput").value = "";
+      $("deleteFinalBtn").disabled = true;
+      setTimeout(function(){ try { $("deleteTypeInput").focus(); } catch(e) {} }, 120);
+    }
+  }
+
+  function openDeleteModal() {
+    var data = loadTx();
+    if (!data.length) {
+      showToast("No records to clear");
+      return;
+    }
+
+    var box = $("deleteRecordCountBox");
+    if (box) box.textContent = "Records found: " + data.length;
+
+    setDeleteStep(1);
+    var overlay = $("deleteModalOverlay");
+    if (overlay) {
+      overlay.classList.add("open");
+      overlay.setAttribute("aria-hidden", "false");
+    }
+  }
+
+  function closeDeleteModal() {
+    var overlay = $("deleteModalOverlay");
+    if (overlay) {
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+    }
+    if ($("deleteTypeInput")) $("deleteTypeInput").value = "";
+    if ($("deleteFinalBtn")) $("deleteFinalBtn").disabled = true;
+  }
+
+  function performClearAllRecords() {
+    var data = loadTx();
+    if (!data.length) {
+      closeDeleteModal();
+      showToast("No records to clear");
+      return;
+    }
+
+    var typed = $("deleteTypeInput") ? $("deleteTypeInput").value.trim() : "";
+    if (typed !== "DELETE") {
+      showToast("Please type DELETE");
+      return;
+    }
+
+    safeBackupBeforeClear(data);
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+
+      OLD_KEYS.forEach(function(key){
+        try { localStorage.removeItem(key); } catch(e) {}
+      });
+
+      render();
+      renderReport();
+
+      var panel = $("imageOutputPanel");
+      if (panel) panel.style.display = "none";
+
+      closeDeleteModal();
+      showToast("All records cleared");
+    } catch(e) {
+      showToast("Clear failed: " + (e && e.message ? e.message : "unknown"));
+    }
+  }
+
+  function clearAll() {
+    openDeleteModal();
+  }
+
+
+  function svgTextSafe(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function wrapSvgText(text, maxCharsPerLine) {
+    var words = String(text || "").split(/\s+/);
+    if (!words.length || !words[0]) return [""];
+    var lines = [];
+    var current = "";
+
+    words.forEach(function(word){
+      if (!current) {
+        current = word;
+      } else if ((current + " " + word).length <= maxCharsPerLine) {
+        current += " " + word;
+      } else {
+        lines.push(current);
+        current = word;
+      }
+    });
+
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function estimateTextLines(text, maxChars) {
+    if (!text) return 0;
+    var rough = wrapSvgText(text, maxChars);
+    return rough.length || 1;
+  }
+
+  function getSummaryPayload() {
+    var r = getReportRangeData();
+    var opening = calcTotals(r.before).balance;
+    var selectedTotals = calcTotals(r.selected);
+    var closing = calcTotals(r.upToEnd).balance;
+
+    return {
+      title: "Cannas Petty Cash Summary",
+      period: r.end ? ("From " + r.start + " to " + r.end) : ("From " + r.start),
+      countText: r.selected.length + (r.selected.length === 1 ? " record" : " records"),
+      opening: money(opening),
+      topup: money(selectedTotals.topup),
+      spending: money(selectedTotals.spending),
+      closing: money(closing),
+      rows: r.selected.map(function(x){
+        return {
+          date: x.date,
+          item: x.item,
+          note: x.note || "",
+          amount: (x.type === "topup" ? "+" : "-") + money(x.amount),
+          type: x.type
+        };
+      })
+    };
+  }
+
+
+
+  function measureWrappedLines(text, maxCharsPerLine) {
+    var value = String(text || "").trim();
+    if (!value) return [""];
+    var tokens = value.split(/\s+/);
+    var lines = [];
+    var current = "";
+
+    tokens.forEach(function(token){
+      if (!current) {
+        current = token;
+      } else if ((current + " " + token).length <= maxCharsPerLine) {
+        current += " " + token;
+      } else {
+        lines.push(current);
+        current = token;
+      }
+    });
+
+    if (current) lines.push(current);
+    return lines;
+  }
+
+
+  function wrapSvgTextFixed(text, maxCharsPerLine) {
+    return measureWrappedLines(text, maxCharsPerLine);
+  }
+
+  function buildSummarySvg(payload) {
+    var width = 1290;                 // fixed width for consistent mobile export
+    var bgPad = 28;
+    var cardX = bgPad;
+    var cardY = bgPad;
+    var cardW = width - bgPad * 2;
+    var innerPad = 58;
+    var y = cardY + 82;
+
+    var fullBoxW = cardW - innerPad * 2;
+    var leftX = cardX + innerPad;
+    var midX = leftX + 255;
+    var amountX = leftX + fullBoxW;
+
+    var rowsLayout = [];
+    payload.rows.forEach(function(row){
+      var itemLines = measureWrappedLines(row.item || "", 16);
+      var noteLines = row.note ? measureWrappedLines(row.note, 23) : [];
+      var rowHeight = 86 + Math.max(0, itemLines.length - 1) * 32 + (noteLines.length ? 18 + noteLines.length * 29 : 0);
+      rowHeight = Math.max(rowHeight, 102);
+
+      rowsLayout.push({
+        row: row,
+        itemLines: itemLines,
+        noteLines: noteLines,
+        rowHeight: rowHeight
+      });
+    });
+
+    var listHeight = 0;
+    if (!rowsLayout.length) {
+      listHeight = 136;
+    } else {
+      rowsLayout.forEach(function(r, idx){
+        listHeight += r.rowHeight;
+        if (idx !== rowsLayout.length - 1) listHeight += 28;
+      });
+    }
+
+    var totalHeight = 1165 + listHeight + 90;
+
+    var svg = [];
+    svg.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + totalHeight + '" viewBox="0 0 ' + width + ' ' + totalHeight + '">');
+    svg.push('<rect width="100%" height="100%" fill="' + COLORS.bg + '"/>');
+    svg.push('<rect x="' + cardX + '" y="' + cardY + '" rx="44" ry="44" width="' + cardW + '" height="' + (totalHeight - bgPad * 2) + '" fill="' + COLORS.card + '"/>');
+
+    // Title
+    svg.push('<text x="' + (cardX + innerPad) + '" y="' + y + '" font-size="68" font-weight="800" fill="' + COLORS.text + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">Cannas Petty Cash</text>');
+    y += 80;
+    svg.push('<text x="' + (cardX + innerPad) + '" y="' + y + '" font-size="68" font-weight="800" fill="' + COLORS.text + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">Summary</text>');
+
+    // Badge
+    var badgeW = Math.max(240, 120 + payload.countText.length * 17);
+    var badgeH = 92;
+    var badgeX = cardX + cardW - innerPad - badgeW;
+    var badgeY = cardY + 54;
+    svg.push('<rect x="' + badgeX + '" y="' + badgeY + '" width="' + badgeW + '" height="' + badgeH + '" rx="46" ry="46" fill="' + COLORS.badgeBg + '" stroke="' + COLORS.badgeLine + '" stroke-width="3"/>');
+    svg.push('<text x="' + (badgeX + badgeW/2) + '" y="' + (badgeY + 58) + '" text-anchor="middle" font-size="34" font-weight="500" fill="' + COLORS.badgeText + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + svgTextSafe(payload.countText) + '</text>');
+
+    y += 72;
+    svg.push('<text x="' + (cardX + innerPad) + '" y="' + y + '" font-size="34" font-weight="400" fill="' + COLORS.muted + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + svgTextSafe(payload.period) + '</text>');
+
+    y += 64;
+
+    // Opening
+    svg.push('<rect x="' + leftX + '" y="' + y + '" width="' + fullBoxW + '" height="210" rx="42" ry="42" fill="#fff" stroke="' + COLORS.line + '" stroke-width="3"/>');
+    svg.push('<text x="' + (leftX + 40) + '" y="' + (y + 74) + '" font-size="32" font-weight="400" fill="' + COLORS.muted + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">Balance before selected period</text>');
+    svg.push('<text x="' + (leftX + 40) + '" y="' + (y + 158) + '" font-size="66" font-weight="800" fill="' + COLORS.amber + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + payload.opening + '</text>');
+
+    y += 242;
+
+    // Top-up + spending
+    var gap = 24;
+    var halfW = (fullBoxW - gap) / 2;
+
+    svg.push('<rect x="' + leftX + '" y="' + y + '" width="' + halfW + '" height="186" rx="34" ry="34" fill="#fff" stroke="' + COLORS.line + '" stroke-width="3"/>');
+    svg.push('<rect x="' + (leftX + halfW + gap) + '" y="' + y + '" width="' + halfW + '" height="186" rx="34" ry="34" fill="#fff" stroke="' + COLORS.line + '" stroke-width="3"/>');
+
+    svg.push('<text x="' + (leftX + 34) + '" y="' + (y + 72) + '" font-size="32" font-weight="400" fill="' + COLORS.muted + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">Top-up in period</text>');
+    svg.push('<text x="' + (leftX + 34) + '" y="' + (y + 144) + '" font-size="64" font-weight="800" fill="' + COLORS.green + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + payload.topup + '</text>');
+
+    var rightBoxX = leftX + halfW + gap;
+    svg.push('<text x="' + (rightBoxX + 34) + '" y="' + (y + 72) + '" font-size="32" font-weight="400" fill="' + COLORS.muted + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">Spending in period</text>');
+    svg.push('<text x="' + (rightBoxX + 34) + '" y="' + (y + 144) + '" font-size="64" font-weight="800" fill="' + COLORS.red + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + payload.spending + '</text>');
+
+    y += 220;
+
+    // Closing
+    svg.push('<rect x="' + leftX + '" y="' + y + '" width="' + fullBoxW + '" height="198" rx="40" ry="40" fill="#fff" stroke="' + COLORS.line + '" stroke-width="3"/>');
+    svg.push('<text x="' + (leftX + 40) + '" y="' + (y + 72) + '" font-size="32" font-weight="400" fill="' + COLORS.muted + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">Closing balance after selected period</text>');
+    svg.push('<text x="' + (leftX + 40) + '" y="' + (y + 156) + '" font-size="70" font-weight="800" fill="' + COLORS.text + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + payload.closing + '</text>');
+
+    y += 240 + 34;
+
+    // Records list
+    if (!rowsLayout.length) {
+      svg.push('<text x="' + leftX + '" y="' + y + '" font-size="32" font-weight="500" fill="' + COLORS.muted + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">No records in this selected period.</text>');
+    } else {
+      rowsLayout.forEach(function(entry, idx){
+        var row = entry.row;
+        var rowTop = y;
+        var dateBaseline = rowTop + 36;
+        var itemBaseline = rowTop + 38;
+
+        svg.push('<text x="' + leftX + '" y="' + dateBaseline + '" font-size="32" font-weight="400" fill="' + COLORS.muted + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + svgTextSafe(row.date) + '</text>');
+
+        entry.itemLines.forEach(function(line, lineIndex){
+          svg.push('<text x="' + midX + '" y="' + (itemBaseline + lineIndex * 32) + '" font-size="32" font-weight="800" fill="' + COLORS.text + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + svgTextSafe(line) + '</text>');
+        });
+
+        var noteY = itemBaseline + entry.itemLines.length * 32 + 18;
+        entry.noteLines.forEach(function(line, lineIndex){
+          svg.push('<text x="' + midX + '" y="' + (noteY + lineIndex * 29) + '" font-size="28" font-weight="400" fill="' + COLORS.muted + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + svgTextSafe(line) + '</text>');
+        });
+
+        var amountColor = row.type === "topup" ? COLORS.green : COLORS.red;
+        svg.push('<text x="' + amountX + '" y="' + (rowTop + 46) + '" text-anchor="end" font-size="36" font-weight="800" fill="' + amountColor + '" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif">' + svgTextSafe(row.amount) + '</text>');
+
+        y += entry.rowHeight;
+
+        if (idx !== rowsLayout.length - 1) {
+          svg.push('<line x1="' + leftX + '" y1="' + y + '" x2="' + (leftX + fullBoxW) + '" y2="' + y + '" stroke="#e6e1e8" stroke-width="3"/>');
+          y += 28;
+        }
+      });
+    }
+
+    svg.push('</svg>');
+    return svg.join("");
+  }
+
+
+  var latestSummaryBlob = null;
+  var latestSummaryFilename = "cannas-summary.png";
+  var latestSummaryObjectUrl = null;
+
+  function setExportButtonBusy(isBusy) {
+    var btn = $("exportSummaryImageBtn");
+    if (!btn) return;
+    btn.disabled = isBusy;
+    btn.textContent = isBusy ? "Generating..." : "Export Summary Image (PNG)";
+    btn.style.opacity = isBusy ? "0.65" : "1";
+  }
+
+  function showImageOutput(blob, filename) {
+    latestSummaryBlob = blob;
+    latestSummaryFilename = filename || "cannas-summary.png";
+
+    if (latestSummaryObjectUrl) {
+      try { URL.revokeObjectURL(latestSummaryObjectUrl); } catch(e) {}
+    }
+
+    latestSummaryObjectUrl = URL.createObjectURL(blob);
+
+    var panel = $("imageOutputPanel");
+    var img = $("summaryImagePreview");
+    if (img) img.src = latestSummaryObjectUrl;
+    if (panel) panel.style.display = "block";
+
+    showToast("Preview ready");
+    setTimeout(function(){
+      try { panel.scrollIntoView({behavior:"smooth", block:"start"}); } catch(e) {}
+    }, 150);
+  }
+
+  function downloadLatestSummaryPng() {
+    if (!latestSummaryBlob) {
+      showToast("Please export image first");
+      return;
+    }
+    downloadBlob(latestSummaryBlob, latestSummaryFilename, "image/png");
+  }
+
+  function exportSummaryImage() {
+    try {
+      setExportButtonBusy(true);
+      renderReport();
+
+      var payload = getSummaryPayload();
+      var svgString = buildSummarySvg(payload);
+      var svgBlob = new Blob([svgString], {type: "image/svg+xml;charset=utf-8"});
+      var svgUrl = URL.createObjectURL(svgBlob);
+      var img = new Image();
+
+      img.onload = function() {
+        try {
+          var scale = 2;
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+
+          var ctx = canvas.getContext("2d");
+          ctx.scale(scale, scale);
+          ctx.fillStyle = COLORS.bg;
+          ctx.fillRect(0, 0, img.width, img.height);
+          ctx.drawImage(img, 0, 0);
+
+          var filename = "cannas-summary-" + payload.period.replace(/[^\d]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") + ".png";
+
+          if (canvas.toBlob) {
+            canvas.toBlob(function(blob){
+              URL.revokeObjectURL(svgUrl);
+              setExportButtonBusy(false);
+
+              if (!blob) {
+                showToast("Export failed");
+                return;
+              }
+
+              showImageOutput(blob, filename);
+            }, "image/png");
+          } else {
+            // Older fallback
+            var dataUrl = canvas.toDataURL("image/png");
+            URL.revokeObjectURL(svgUrl);
+            setExportButtonBusy(false);
+
+            fetch(dataUrl).then(function(res){ return res.blob(); }).then(function(blob){
+              showImageOutput(blob, filename);
+            }).catch(function(){
+              $("imageOutputPanel").style.display = "block";
+              $("summaryImagePreview").src = dataUrl;
+              showToast("Preview ready");
+            });
+          }
+        } catch (e) {
+          URL.revokeObjectURL(svgUrl);
+          setExportButtonBusy(false);
+          showToast("Export failed: " + (e && e.message ? e.message : "unknown"));
+        }
+      };
+
+      img.onerror = function() {
+        URL.revokeObjectURL(svgUrl);
+        setExportButtonBusy(false);
+        showToast("Image render failed");
+      };
+
+      img.src = svgUrl;
+    } catch (e) {
+      setExportButtonBusy(false);
+      showToast("Export failed: " + (e && e.message ? e.message : "unknown"));
+    }
+  }
+
+  function bindEvents() {
+    $("entryTab").addEventListener("click", function(){ setMainPage("entry"); });
+    $("reportTab").addEventListener("click", function(){ setMainPage("report"); });
+    $("expenseTab").addEventListener("click", function(){ setMode("expense"); });
+    $("topupTab").addEventListener("click", function(){ setMode("topup"); });
+    $("saveBtn").addEventListener("click", saveTransaction);
+    $("settingsBtn").addEventListener("click", toggleSettings);
+    $("addQuickBtn").addEventListener("click", addQuickItem);
+    $("exportCsvBtn").addEventListener("click", exportCSV);
+    $("exportJsonBtn").addEventListener("click", exportJSON);
+    $("importJsonBtn").addEventListener("click", function(){ $("importFile").click(); });
+    $("importFile").addEventListener("change", importJSON);
+    if ($("clearAllBtn")) $("clearAllBtn").addEventListener("click", clearAll);
+    if ($("deleteCancelBtn1")) $("deleteCancelBtn1").addEventListener("click", closeDeleteModal);
+    if ($("deleteCancelBtn3")) $("deleteCancelBtn3").addEventListener("click", closeDeleteModal);
+    if ($("deleteNextBtn1")) $("deleteNextBtn1").addEventListener("click", function(){ setDeleteStep(2); });
+    if ($("deleteBackBtn2")) $("deleteBackBtn2").addEventListener("click", function(){ setDeleteStep(1); });
+    if ($("deleteNextBtn2")) $("deleteNextBtn2").addEventListener("click", function(){ setDeleteStep(3); });
+    if ($("deleteFinalBtn")) $("deleteFinalBtn").addEventListener("click", performClearAllRecords);
+    if ($("deleteTypeInput")) $("deleteTypeInput").addEventListener("input", function(){
+      $("deleteFinalBtn").disabled = $("deleteTypeInput").value.trim() !== "DELETE";
+    });
+    if ($("deleteModalOverlay")) $("deleteModalOverlay").addEventListener("click", function(e){
+      if (e.target === $("deleteModalOverlay")) closeDeleteModal();
+    });
+    $("refreshReportBtn").addEventListener("click", renderReport);
+    $("exportReportCsvBtn").addEventListener("click", exportReportCSV);
+    $("exportSummaryImageBtn").addEventListener("click", exportSummaryImage);
+    $("downloadGeneratedPngBtn").addEventListener("click", downloadLatestSummaryPng);
+    $("reportStartInput").addEventListener("change", renderReport);
+    $("reportEndInput").addEventListener("change", renderReport);
+    $("amountInput").addEventListener("keydown", function(e){ if (e.key === "Enter") saveTransaction(); });
+  }
+
+  function init() {
+    migrateOldData();
+    $("dateInput").value = todayISO();
+
+    var data = sortedData(false);
+    if (data.length) $("reportStartInput").value = data[0].date;
+    else $("reportStartInput").value = todayISO();
+
+    try {
+      var d = new Date();
+      $("todayPill").textContent = d.toLocaleDateString("en-HK", {month:"short", day:"numeric", weekday:"short"});
+    } catch(e) { $("todayPill").textContent = todayISO(); }
+
+    bindEvents();
+    renderQuick();
+    render();
+    renderReport();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
